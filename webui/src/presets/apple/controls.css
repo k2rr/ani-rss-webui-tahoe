@@ -398,8 +398,12 @@ html[data-ani-preset="apple"] .v-menu .v-list:not(.library-menu) {
     overscroll-behavior: contain;
 }
 
+/* Vuetify 给部分选项附加了强制直角样式。行与外框保持相同的圆心，经典外观也不露直角。 */
+html[data-ani-preset="apple"] .v-menu .v-list .v-list-item {
+    border-radius: var(--apl-menu-row-radius, 9px) !important;
+    overflow: hidden;
+}
 html[data-ani-preset="apple"] .v-menu .v-list:not(.library-menu) .v-list-item {
-    border-radius: 9px;
     padding-inline: 11px;
     min-height: 36px;
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GlassLayer from './glass/GlassLayer.vue'
+import ChoiceMenu, {pageChoices, pageSizes} from './ChoiceMenu.vue'
 import Segments from './Segments.vue'
 import {computed, nextTick, onScopeDispose, ref, watch} from 'vue'
 import {useRoute} from 'vue-router'
@@ -58,6 +59,7 @@ const list = ref<HTMLElement>()
 const page = ref(1)
 const pageSize = ref(25)
 const pages = computed(() => pageSize.value ? Math.ceil(matches.value.length / pageSize.value) : 1)
+const pageOptions = computed(() => pageChoices(pages.value))
 const rows = computed(() => pageSize.value
   ? matches.value.slice((page.value - 1) * pageSize.value, page.value * pageSize.value)
   : matches.value)
@@ -145,9 +147,7 @@ async function jump(n: number) {
         <div v-if="matches.length" class="compact-sort">
           <label>
             <SymbolIcon name="sort" :size="16"/>
-            <select :value="sortKey" aria-label="排序方式" @change="$emit('sort', ($event.target as HTMLSelectElement).value)">
-              <option v-for="sort in sorts" :key="sort.key" :value="sort.key">{{ sort.label }}</option>
-            </select>
+            <ChoiceMenu :model-value="sortKey" :options="sorts" label="排序方式" @update:model-value="$emit('sort', $event)"/>
             <SymbolIcon name="chevron-down" :size="12"/>
           </label>
           <button type="button" @click="$emit('sort', sortKey)">
@@ -180,10 +180,7 @@ async function jump(n: number) {
         <footer v-if="matches.length > 10" class="pagination">
           <label>
             每页
-            <select v-model.number="pageSize" aria-label="每页条数" @change="jump(1)">
-              <option v-for="size in [10, 25, 50, 100]" :key="size" :value="size">{{ size }}</option>
-              <option :value="0">全部</option>
-            </select>
+            <ChoiceMenu v-model="pageSize" :options="pageSizes" label="每页条数" @update:model-value="jump(1)"/>
             <SymbolIcon name="chevron-down" :size="12"/>
           </label>
           <template v-if="pages > 1">
@@ -191,9 +188,7 @@ async function jump(n: number) {
               <SymbolIcon name="chevron-left" :size="16"/>
             </button>
             <label>
-              <select v-model.number="page" aria-label="页码" @change="jump(page)">
-                <option v-for="n in pages" :key="n" :value="n">{{ n }}</option>
-              </select>
+              <ChoiceMenu :model-value="page" :options="pageOptions" label="页码" @update:model-value="jump"/>
               / {{ pages }}
             </label>
             <button type="button" class="apl-icon-btn" :disabled="page === pages" aria-label="下一页" @click="jump(page + 1)">
@@ -296,16 +291,17 @@ async function jump(n: number) {
 .filters label, .pagination label { position: relative; }
 .filters label svg, .pagination label svg { position: absolute; right: 5px; pointer-events: none; }
 .filters label svg:first-child { left: 0; }
-select {
+label :deep(.choice-trigger) {
   appearance: none;
   color: var(--apl-text);
   font-variant-numeric: tabular-nums;
   padding-inline: 5px 23px;
 }
-.compact-sort select { padding-left: 21px; }
-.pagination label:not(:first-child) select { padding: 0; text-align: center; }
-.pagination select { color: var(--apl-accent); }
-option { background: var(--apl-surface); }
+.compact-sort :deep(.choice-trigger) { padding-left: 21px; }
+.compact-sort :deep(button.choice-trigger) { min-width: calc(3em + 44px); text-align: start; }
+.pagination label:not(:first-child) :deep(.choice-trigger) { padding: 0; text-align: center; }
+.pagination :deep(.choice-trigger) { color: var(--apl-accent); }
+label :deep(option) { background: var(--apl-surface); }
 
 .empty {
   display: grid;

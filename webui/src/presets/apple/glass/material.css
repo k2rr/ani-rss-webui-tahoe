@@ -2,13 +2,14 @@
 html[data-tahoe-glass="on"] {
     --lg-shadow: 0 .5px 1px #19294021, 0 3px 11px -3px #132e571a;
     --lg-float: 0 0 0 .5px #233c5c1a, 0 3px 9px -3px #203e631a, 0 12px 28px -8px #18385b30;
-    --lg-rail-tint: rgb(247 249 252 / 68%);
+    --lg-rail-tint: rgb(243 248 255 / 21%);
     --lg-horizon: linear-gradient(165deg, #eaf3fe, #e7edf6 52%, #f1f4f9);
+    --lg-highlight: linear-gradient(175deg, rgb(10 99 206 / 97%), rgb(6 85 188 / 96%));
 }
 html[data-tahoe-glass="on"][data-ani-mode="dark"] {
     --lg-shadow: 0 0 0 .5px #ffffff1f, 0 3px 12px -3px #0006;
     --lg-float: 0 0 0 .5px #ffffff21, 0 4px 12px -2px #0004, 0 14px 32px -8px #0007;
-    --lg-rail-tint: rgb(32 35 42 / 72%);
+    --lg-rail-tint: rgb(28 33 42 / 20%);
     --lg-horizon: linear-gradient(155deg, #394755, #292e36 48%, #222429);
 }
 html[data-tahoe-glass] .apl-shell :is(.rail, .tab-bar, .lg-media) {
@@ -36,9 +37,9 @@ html[data-tahoe-glass="on"] .apl-shell .tab-bar { border-radius: 999px; }
     width: 124%;
     height: 124%;
     object-fit: cover;
-    opacity: .34;
-    filter: blur(42px) saturate(.95);
-    mask-image: linear-gradient(155deg, transparent 7%, black 38%, #0007 68%, transparent 96%);
+    opacity: .6;
+    filter: blur(28px) saturate(1.42);
+    mask-image: linear-gradient(155deg, #0001, black 35%, #000a 68%, #0001 99%);
 }
 html[data-tahoe-motion="full"] .rail-scenery :is(.rail-tint-enter-active, .rail-tint-leave-active) {
     transition: opacity .4s var(--apl-ease);
@@ -67,6 +68,29 @@ html[data-tahoe-glass="on"] .apl-shell .lg-tools .text-action {
 html[data-tahoe-glass="on"] .apl-shell :is(.lg-batch, .filters.pinned) .text-action {
     color: var(--apl-lens-ink);
 }
+html[data-tahoe-glass="on"] :is(.filters.pinned, .lg-batch, .tab-bar, .lg-options, .apl-account-surface) {
+    --apl-text: #090e15;
+    --apl-secondary: #101820;
+    --apl-lens-ink: #00132d;
+    --apl-danger: #52050c;
+    color: var(--apl-text);
+}
+html[data-tahoe-glass="on"][data-ani-mode="dark"] :is(.filters.pinned, .lg-batch, .tab-bar, .lg-options, .apl-account-surface) {
+    --apl-text: #fff;
+    --apl-secondary: #f5f9ff;
+    --apl-lens-ink: #eaf6ff;
+    --apl-danger: #ffe9e6;
+}
+html[data-tahoe-glass="on"] .apl-shell .rail {
+    --apl-secondary: #333b46;
+    --rail-ink: #074986;
+    --apl-link: #073566;
+}
+html[data-tahoe-glass="on"][data-ani-mode="dark"] .apl-shell .rail {
+    --apl-secondary: #e0e7f0;
+    --rail-ink: #91cbff;
+    --apl-link: #c2e4ff;
+}
 html[data-tahoe-glass="on"] .apl-shell .lg-tools :is(.text-action:hover, [aria-expanded="true"]) {
     text-decoration: none;
     background: var(--apl-fill);
@@ -89,45 +113,118 @@ html[data-tahoe-glass="on"] .apl-shell .lg-batch {
     border-radius: 18px;
     box-shadow: var(--lg-float);
 }
-html[data-tahoe-glass="on"] .apl-prefs .apl-pref-head {
+/* 系统切换透明度或对比度时，设置页和已打开的选单维持原来的位置。 */
+html[data-tahoe-glass] .apl-prefs .apl-pref-head {
     isolation: isolate;
     top: 6px;
     border-radius: 22px;
     padding-inline: 16px 9px;
-    box-shadow: var(--lg-shadow);
+    box-shadow: var(--lg-shadow, none);
 }
 html[data-tahoe-glass="on"] .apl-prefs .apl-pref-head::before { content: none; }
 @media (max-width: 960px) {
-    html[data-tahoe-glass="on"] .apl-prefs .apl-pref-head {
+    html[data-tahoe-glass] .apl-prefs .apl-pref-head {
         margin-inline: -9px;
         padding-inline: 12px;
     }
-    html[data-tahoe-glass="on"] .apl-prefs.is-detail .apl-pref-head {
+    html[data-tahoe-glass] .apl-prefs.is-detail .apl-pref-head {
         margin-top: calc(-10px - env(safe-area-inset-top, 0px));
     }
 }
-html[data-tahoe-glass="on"] .v-menu > .lg-popover.v-overlay__content {
+/* 只有玻璃真正挂到菜单后才撤掉底色，连首次打开、切换系统偏好也不露底。 */
+html[data-tahoe-glass="on"] .v-menu > .lg-options.v-overlay__content:has(> .lg-layer) {
     isolation: isolate;
     border-radius: 18px;
     box-shadow: var(--lg-float);
 }
-html[data-tahoe-glass="on"] .v-menu > .lg-popover.v-overlay__content > .v-list {
+html[data-tahoe-glass="on"] .v-menu > .lg-options.v-overlay__content:has(> .lg-layer) :is(.v-list, .v-sheet) {
     background: transparent;
     border-color: transparent;
     box-shadow: none;
     border-radius: inherit;
+    color: var(--apl-text);
 }
-html[data-tahoe-glass="on"] .v-menu > .lg-popover.v-overlay__content .v-list .v-list-item {
-    border-radius: 12px;
+html[data-tahoe-glass="solid"] .v-menu > .lg-options.v-overlay__content:has(> .v-list, > .v-sheet),
+html[data-tahoe-glass="solid"] .v-menu > .lg-options.v-overlay__content :is(.v-list, .v-sheet) {
+    border-radius: 18px;
 }
-html[data-tahoe-motion="full"] .v-menu > .lg-popover.apl-library-menu-enter-active {
+html[data-tahoe-glass] .v-menu > .lg-options { --apl-menu-row-radius: 13px; }
+html[data-tahoe-glass] .v-menu > .lg-options.v-overlay__content .v-list .v-list-item {
+    transition: none;
+}
+/* 密集表单和多行操作列表下方常有开关、说明文字，避免把背景控件认成列表项。 */
+html[data-tahoe-glass="on"] .lg-options:has(> .v-list, > .v-sheet) > .lg-layer,
+html[data-tahoe-glass="on"] .apl-account-surface > .lg-layer {
+    --lg-blur: 10px;
+    --lg-tint: rgb(245 249 255 / 24%);
+}
+html[data-tahoe-glass="on"][data-ani-mode="dark"] .lg-options:has(> .v-list, > .v-sheet) > .lg-layer,
+html[data-tahoe-glass="on"][data-ani-mode="dark"] .apl-account-surface > .lg-layer {
+    --lg-tint: rgb(22 27 36 / 23%);
+}
+html[data-tahoe-glass="on"] .lg-options:has(> .v-sheet) > .lg-layer {
+    --lg-blur: 15px;
+}
+html[data-tahoe-glass="on"] .lg-options:has(> .v-list, > .v-sheet) .lg-wash {
+    opacity: .8;
+}
+html[data-tahoe-glass="on"] .lg-options .v-list-item.text-error {
+    color: var(--apl-danger) !important;
+}
+html[data-tahoe-glass="on"][data-ani-mode="dark"] .lg-options {
+    --apl-danger: #ffccc6;
+}
+/* 勾号只代表当前选择。高亮只跟随光标或键盘，避免同时出现两块灰色背景。 */
+html[data-tahoe-glass="on"] .v-menu .lg-options .v-list .v-list-item:is(.v-list-item--active, [aria-checked="true"]) {
+    background-color: transparent;
+    font-weight: 550;
+}
+html[data-tahoe-glass="on"] .v-menu .lg-options .v-list-item > .v-list-item__overlay {
+    display: none;
+}
+html[data-tahoe-glass] .v-menu .lg-options .v-list:not([aria-multiselectable="true"]) .v-list-item[role="option"] {
+    padding-inline-start: 30px;
+}
+html[data-tahoe-glass] .lg-options .v-list:not([aria-multiselectable="true"]) .v-list-item--active[role="option"]::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 10px;
+    width: 11px;
+    height: 6px;
+    border-inline-start: 1.65px solid;
+    border-bottom: 1.65px solid;
+    transform: translateY(-1px) rotate(-45deg);
+}
+html[data-tahoe-glass="on"] :is(.lg-options, .apl-account-surface)
+:is(.choices .highlight, .choices [role="option"]:active, .account-row:enabled:is(:focus, :active),
+    .v-list-item:not(.v-list-item--disabled):is(:active, :focus-visible, .v-list-item--focus-visible)) {
+    --apl-secondary: #fff;
+    --apl-danger: #fff;
+    --apl-accent: #fff;
+    background: var(--lg-highlight);
+    box-shadow: inset 0 1px 0 #ffffff25;
+    color: #fff;
+    outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+    html[data-tahoe-glass="on"] .v-menu .lg-options
+    .v-list:not(:has(:focus-visible, .v-list-item--focus-visible)) .v-list-item:not(.v-list-item--disabled):hover {
+        --apl-secondary: #fff;
+        --apl-danger: #fff;
+        --apl-accent: #fff;
+        background: var(--lg-highlight);
+        box-shadow: inset 0 1px 0 #ffffff25;
+        color: #fff;
+    }
+}
+html[data-tahoe-motion="full"] .v-menu > .lg-options:is(.apl-library-menu-enter-active, .apl-menu-enter-active) {
     transition: opacity 130ms ease-out, transform 260ms cubic-bezier(.19, 1.13, .33, 1);
 }
-html[data-tahoe-motion="full"] .v-menu > .lg-popover.apl-library-menu-enter-from,
-html[data-tahoe-motion="full"] .v-menu > .lg-popover.apl-library-menu-leave-to {
+html[data-tahoe-motion="full"] .v-menu > .lg-options:is(.apl-library-menu-enter-from, .apl-menu-enter-from,
+    .apl-library-menu-leave-to, .apl-menu-leave-to) {
     transform: scale(.95, .91);
 }
-html[data-tahoe-motion="reduced"] .v-menu > .lg-popover {
+html[data-tahoe-motion="reduced"] .v-menu > .lg-options {
     transition: none;
 }
 
@@ -141,7 +238,10 @@ html[data-tahoe-glass="solid"] .apl-shell .lg-media {
     outline: 1px solid #fff8;
 }
 html[data-tahoe-glass="solid"] .apl-prefs .apl-pref-head::before {
+    inset-inline: 0;
+    border-radius: inherit;
     background: var(--pref-background);
+    outline: 1px solid var(--apl-separator);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }

@@ -10,7 +10,19 @@ const out = process.argv[3]
 assert.ok(['127.0.0.1', 'localhost'].includes(base.hostname), '只用于本机演示构建')
 if (out) await mkdir(out, {recursive: true})
 
-async function measure(root, vertical) {
+async function measure(root, vertical, trigger) {
+  // 在浏览器创建选区的同一轮停住动画，再用真实插值取样。
+  // WebKit 在页面切换繁忙时可能在两次 Playwright 调用之间已执行完 360ms。
+  await root.evaluate(host => {
+    const observer = new MutationObserver(() => {
+      const layer = host.querySelector(':scope > .apl-liquid-selection')
+      if (!layer) return
+      observer.disconnect()
+      layer.getAnimations({subtree: true}).forEach(animation => animation.pause())
+    })
+    observer.observe(host, {childList: true})
+  })
+  await trigger.press('Enter')
   // 暂停并检查浏览器实际插值的两个轮廓。通过截面宽度验证中间收腰且仍连通。
   return root.locator(':scope > .apl-liquid-selection').evaluate((layer, vertical) => {
     const animations = layer.getAnimations({subtree: true})
@@ -20,7 +32,9 @@ async function measure(root, vertical) {
         animation.pause()
         animation.currentTime = animation.effect.getTiming().duration * phase
       }
-      const d = getComputedStyle(layer).clipPath.split('"')[1]
+      const clip = getComputedStyle(layer).clipPath
+      const d = clip.split('"')[1]
+      if (!d) throw new Error('选区轮廓不可用 ' + JSON.stringify({phase, clip, animations: animations.length, live: layer.isConnected}))
       const path = new Path2D(d)
       const values = d.match(/-?[0-9]+(?:\.[0-9]+)?/g).map(Number)
       const span = (index) => {
@@ -97,8 +111,7 @@ async function scenario(browser, name, width, scheme) {
   const first = await week.evaluate(w => [...w.children].findIndex(el => el.ariaPressed === 'true'))
   const next = first === 6 ? 5 : first + 1
   const target = week.locator('button').nth(next)
-  await target.press('Enter')
-  const day = await measure(week, false)
+  const day = await measure(week, false, target)
   check(day)
   assert.ok(await target.evaluate(el => el === document.activeElement && el.ariaPressed === 'true'))
   await snap(week, 'week')
@@ -117,8 +130,7 @@ async function scenario(browser, name, width, scheme) {
   }, first)
   assert.equal(continuity, true)
   await flowing.waitFor({state: 'detached'})
-  await nav.locator('a').nth(1).press('Enter')
-  const navigation = await measure(nav, rail)
+  const navigation = await measure(nav, rail, nav.locator('a').nth(1))
   check(navigation)
   await snap(nav, 'navigation')
   await page.emulateMedia({reducedMotion: 'reduce'})
@@ -139,8 +151,7 @@ async function scenario(browser, name, width, scheme) {
   await buttons.nth(0).click()
   assert.equal(await levels.getAttribute('data-apl-thumb'), 'still')
   // 窗口临时改变宽度或侧栏折叠时终止旧坐标系中的动画。
-  await nav.locator('a').nth(0).press('Enter')
-  await measure(nav, rail)
+  await measure(nav, rail, nav.locator('a').nth(0))
   if (rail) await page.locator('.collapse').click()
   else await page.setViewportSize({width: width + 32, height: 766})
   await flowing.waitFor({state: 'detached'})

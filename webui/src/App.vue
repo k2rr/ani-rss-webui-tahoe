@@ -12,7 +12,10 @@ import SnackbarHost from '@/components/common/SnackbarHost.vue'
 import DefaultLoginNotice from '@/components/common/DefaultLoginNotice.vue'
 import {useDialogFocus} from '@/presets/apple/dialogFocus'
 import {provideGlass} from '@/presets/apple/glass/state'
+import {menuPanels} from '@/presets/apple/glass/menuPanels'
+import GlassLayer from '@/presets/apple/glass/GlassLayer.vue'
 
+const apple = __PRESET__ === 'apple'
 /** 演示构建才有的角标，正式产物里这个常量是 false，整块被摇掉 */
 const isDemo = __DEMO__ && __PRESET__ !== 'apple'
 
@@ -76,6 +79,11 @@ setUnauthorizedHandler(() => {
 <template>
   <v-app>
     <router-view/>
+    <template v-if="apple && prefs.liquidGlass">
+      <Teleport v-for="[target, id] of menuPanels" :key="id" :to="target">
+        <GlassLayer kind="menu" :radius="18"/>
+      </Teleport>
+    </template>
     <aside v-if="pageError" class="app-recovery" role="alert">
       <div>
         <strong>{{ offline ? '已离线，尚未缓存此页面' : '暂时无法加载此页面' }}</strong>

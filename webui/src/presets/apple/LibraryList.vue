@@ -3,6 +3,7 @@ import {computed, nextTick, ref, watch} from 'vue'
 import type {Ani} from '@shared/types'
 import type {AniScreen} from '@/composables/useAniScreen'
 import LibraryItem from './LibraryItem.vue'
+import ChoiceMenu, {pageChoices, pageSizes} from './ChoiceMenu.vue'
 import SymbolIcon from './Symbol.vue'
 
 const {s, busy} = defineProps<{s: AniScreen; busy?: boolean}>()
@@ -16,6 +17,7 @@ const columns = [
   {key: 'lastDownloadTime', label: '上次下载'},
 ] as const
 const visible = computed(() => columns.filter(c => c.key !== 'lastDownloadTime' || s.prefs.showLastDownloadTime))
+const sorts = computed(() => [{key: '' as const, label: '默认排序'}, ...visible.value])
 type SortKey = typeof columns[number]['key']
 const sortKey = ref<SortKey | ''>('')
 const descending = ref(false)
@@ -44,6 +46,7 @@ function sortBy(key: SortKey) {
 const page = ref(1)
 const pageSize = ref(50)
 const pages = computed(() => pageSize.value ? Math.max(1, Math.ceil(sorted.value.length / pageSize.value)) : 1)
+const pageOptions = computed(() => pageChoices(pages.value))
 const rows = computed(() => pageSize.value
   ? sorted.value.slice((page.value - 1) * pageSize.value, page.value * pageSize.value)
   : sorted.value)
@@ -76,10 +79,7 @@ async function jump(n: number) {
     <div class="compact-sort">
       <label class="sort-picker">
         <SymbolIcon name="sort" :size="16"/>
-        <select v-model="sortKey" aria-label="排序方式" @change="descending = false">
-          <option value="">默认排序</option>
-          <option v-for="col in visible" :key="col.key" :value="col.key">{{ col.label }}</option>
-        </select>
+        <ChoiceMenu v-model="sortKey" :options="sorts" label="排序方式" separate-first @update:model-value="descending = false"/>
         <SymbolIcon name="chevron-down" :size="12"/>
       </label>
       <button v-if="sortKey" type="button" :aria-label="descending ? '当前降序，切换到升序' : '当前升序，切换到降序'"
@@ -96,10 +96,7 @@ async function jump(n: number) {
     <footer class="pagination">
       <label class="per-page">
         每页
-        <select v-model.number="pageSize" aria-label="每页条数" @change="jump(1)">
-          <option v-for="size in [10, 25, 50, 100]" :key="size" :value="size">{{ size }}</option>
-          <option :value="0">全部</option>
-        </select>
+        <ChoiceMenu v-model="pageSize" :options="pageSizes" label="每页条数" @update:model-value="jump(1)"/>
         <SymbolIcon name="chevron-down" :size="12"/>
       </label>
       <template v-if="pages > 1">
@@ -107,9 +104,7 @@ async function jump(n: number) {
           <SymbolIcon name="chevron-right" class="up" :size="16"/>
         </button>
         <label>
-          <select v-model.number="page" aria-label="页码" @change="jump(page)">
-            <option v-for="n in pages" :key="n" :value="n">{{ n }}</option>
-          </select>
+          <ChoiceMenu :model-value="page" :options="pageOptions" label="页码" @update:model-value="jump"/>
           / {{ pages }}
         </label>
         <button type="button" :disabled="page === pages" aria-label="下一页" @click="jump(page + 1)">
@@ -162,16 +157,17 @@ button:enabled:active { color: var(--apl-accent); }
   @keyframes show-rows { from { opacity: .45; } }
 }
 button:disabled { opacity: .4; cursor: default; }
-select {
+label :deep(.choice-trigger) {
   appearance: none;
   padding-inline: 5px;
   color: var(--apl-text);
   font-variant-numeric: tabular-nums;
 }
-option { background: var(--apl-surface); }
+label :deep(option) { background: var(--apl-surface); }
 label { position: relative; }
 label :deep(svg) { pointer-events: none; }
-.per-page select, .sort-picker select { padding-right: 24px; }
+.per-page :deep(.choice-trigger), .sort-picker :deep(.choice-trigger) { padding-right: 24px; }
+.sort-picker :deep(button.choice-trigger) { min-width: calc(4em + 29px); text-align: start; }
 label :deep(svg:last-child) { position: absolute; right: 6px; }
 .compact-sort { display: none; justify-content: space-between; }
 .pagination {
@@ -181,7 +177,7 @@ label :deep(svg:last-child) { position: absolute; right: 6px; }
 }
 .per-page { margin-right: auto; }
 .pagination button { border-radius: 50%; background: var(--apl-fill); justify-content: center; }
-.pagination select { text-align: center; color: var(--apl-accent); }
+.pagination :deep(.choice-trigger) { text-align: center; color: var(--apl-accent); }
 .up { transform: rotate(180deg); }
 @media (pointer: coarse), (max-width: 760px) {
   button, select { min-height: 44px; }

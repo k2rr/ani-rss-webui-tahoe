@@ -30,7 +30,7 @@ export function stripes(width, offset) {
 }
 
 // 在实际的订阅页保留光照、磨砂和文字，单独关闭位移，比较最终合成像素。
-// 只使用上面的本地条纹。边缘变色会被中心的磨砂模糊带入少量，所以分别测峰值和实际字框位置。
+// 只使用上面的本地条纹。分别计算倒角与内侧的平均偏折和峰值，字框单独比较。
 export async function displacement(page, filter) {
   const shot = async () => {
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
@@ -71,19 +71,26 @@ export async function displacement(page, filter) {
       return ctx.getImageData(0, 0, img.width, img.height)
     }))
     let edgePeak = 0, centerPeak = 0, edge = 0
+    let outer = 0, inner = 0, outerN = 0, innerN = 0
     for (let y = 1; y < a.height - 1; y++) {
       const d = Math.min(y, a.height - y - 1)
       for (let x = 32; x < a.width - 32; x++) {
         const i = (a.width * y + x) * 4
         const delta = Math.max(...[0, 1, 2].map(k => Math.abs(a.data[i + k] - b.data[i + k])))
         if (d < 6) {
+          outer += delta
+          outerN++
           if (delta > 24) edge++
           edgePeak = Math.max(edgePeak, delta)
         }
-        if (d >= 12) centerPeak = Math.max(centerPeak, delta)
+        if (d >= 12) {
+          inner += delta
+          innerN++
+          centerPeak = Math.max(centerPeak, delta)
+        }
       }
     }
-    return {edge, edgePeak, centerPeak}
+    return {edge, edgePeak, centerPeak, edgeMean: outer / outerN, centerMean: inner / innerN}
   }, [before, after])
 }
 

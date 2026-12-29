@@ -2,6 +2,7 @@ import {h} from 'vue'
 import type {ThemeDefinition} from 'vuetify'
 
 import {THEME_MAP} from '@shared/themes/registry'
+import {menuContent} from './glass/menuPanels'
 
 const palette = THEME_MAP.get('apple')!
 export const light: ThemeDefinition = {dark: false, colors: {...palette.light}}
@@ -16,7 +17,7 @@ const field = {
     hideDetails: 'auto' as const,
 }
 // VSelect 和 VCombobox 会把自己的 transition 传给菜单，必须与单独使用的 VMenu 一起指定。
-const menu = {offset: 5, transition: 'apl-menu', noClickAnimation: true}
+const menu = {offset: 5, transition: 'apl-menu', noClickAnimation: true, contentProps: menuContent}
 const select = {...field, persistentPlaceholder: true, menuIcon: 'mdi-chevron-down', transition: menu.transition}
 
 // 使用组件的图标接口，保留原生 input 和半选语义。海报上单独指定的圆形图标仍然优先。

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Segments from './Segments.vue'
+import ChoiceMenu from './ChoiceMenu.vue'
 import CoverImage from './CoverImage.vue'
 import {computed, nextTick, ref, useId, watch} from 'vue'
 import {subjectAddress, validFeedAddress} from '@shared/subscription'
@@ -42,6 +43,10 @@ const emit = defineEmits<{
   'update:view': [view: View]
 }>()
 const source = defineModel<Catalog | 'other'>('source', {required: true})
+const sourceOptions = computed(() => [
+  ...props.sources.map(s => ({key: s.id, label: s.name})),
+  {key: 'other' as const, label: '其它 RSS'},
+])
 const url = defineModel<string>('url', {required: true})
 const bgmUrl = defineModel<string>('bgmUrl', {required: true})
 const keyword = defineModel<string>('keyword', {required: true})
@@ -164,10 +169,7 @@ function submitRss() {
         <div>
           <label :for="uid + '-source'">RSS 来源</label>
           <div class="select">
-            <select :id="uid + '-source'" v-model="source" class="field">
-              <option v-for="s in sources" :key="s.id" :value="s.id">{{ s.name }}</option>
-              <option value="other">其它 RSS</option>
-            </select>
+            <ChoiceMenu :id="uid + '-source'" v-model="source" :options="sourceOptions" label="RSS 来源"/>
             <SymbolIcon class="select-arrow" name="chevron-down" :size="18"/>
           </div>
         </div>
@@ -420,7 +422,7 @@ strong {
 
 /* 固定标签与控件的距离，辅助说明属于当前控件，下一组重新留出完整间距。 */
 .rss { display: flex; flex-direction: column; gap: 24px; }
-.field {
+.field, .select :deep(.choice-trigger) {
   display: block;
   min-width: 0;
   width: 100%;
@@ -438,18 +440,18 @@ strong {
   -webkit-appearance: none;
 }
 .field::placeholder { color: var(--apl-secondary); opacity: 1; }
-.field:focus {
+.field:focus, .select :deep(.choice-trigger:focus) {
   outline: none;
   box-shadow: inset 0 0 0 1px var(--apl-accent), 0 0 0 3px color-mix(in srgb, var(--apl-accent) 20%, transparent);
 }
 .select { position: relative; }
-.select select { padding-inline-end: 44px; cursor: pointer; }
-.select option { background: var(--apl-surface); color: var(--apl-text); }
+.select :deep(.choice-trigger) { padding-inline-end: 44px; cursor: pointer; text-align: start; }
+.select :deep(option) { background: var(--apl-surface); color: var(--apl-text); }
 .select-arrow {
   position: absolute;
   inset-inline-end: 13px;
   top: 50%;
-  transform: translateY(-50%);
+  translate: 0 -50%;
   pointer-events: none;
   color: var(--apl-secondary);
 }
@@ -574,11 +576,11 @@ textarea.field {
   .poster:enabled:hover .cover img { transform: scale(1.03); }
 }
 @media (max-width: 760px), (pointer: coarse) {
-  .field { font-size: max(16px, 1rem); }
+  .field, .select :deep(.choice-trigger) { font-size: max(16px, 1rem); }
   .methods > button, .views > button { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .row, .field, .poster .cover img { transition: none; }
+  .row, .field, .select :deep(.choice-trigger), .poster .cover img { transition: none; }
   .poster:enabled:hover .cover img { transform: none; }
 }
 @media (max-width: 600px) {
@@ -599,7 +601,7 @@ textarea.field {
   .rss { gap: 20px; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
-  .field { outline: 1px solid currentColor; }
-  .field:focus { outline: 2px solid var(--apl-accent); }
+  .field, .select :deep(.choice-trigger) { outline: 1px solid currentColor; }
+  .field:focus, .select :deep(.choice-trigger:focus) { outline: 2px solid var(--apl-accent); }
 }
 </style>

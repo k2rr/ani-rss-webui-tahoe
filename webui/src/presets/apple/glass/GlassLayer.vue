@@ -56,11 +56,17 @@ watch([surface, active, animated], ([el, live, moving], _, clear) => {
   --lg-x: 29%;
   --lg-y: 7%;
   --lg-angle: 146deg;
-  --lg-tint: rgb(250 251 253 / 78%);
+  --lg-tint: rgb(238 246 255 / 9%);
+  --lg-grade: saturate(1.86) contrast(.351) brightness(1.485);
+  --lg-plain: linear-gradient(164deg, #f8fbff, #e6ecf3 57%, #f2f6fc);
+  --lg-glow: rgb(255 255 255 / 32%);
+  --lg-shade-color: rgb(55 97 151 / 6%);
+  --lg-flash: rgb(255 255 255 / 31%);
+  --lg-veil: rgb(0 0 0 / 84%);
   --lg-hair: rgb(38 54 79 / 18%);
-  --lg-glint: .83;
+  --lg-glint: .76;
   --lg-shade: .12;
-  --lg-blur: 12px;
+  --lg-blur: 6px;
   --lg-depth: 9px;
   --lg-power: 0;
   --lg-reflection: rgb(125 182 248 / .17);
@@ -70,59 +76,69 @@ watch([surface, active, animated], ([el, live, moving], _, clear) => {
   color: transparent;
 }
 html[data-ani-mode="dark"] .lg-layer {
-  --lg-tint: rgb(33 35 40 / 81%);
+  --lg-tint: rgb(20 23 30 / 12%);
+  --lg-grade: saturate(1.72) contrast(.89) brightness(.445);
+  --lg-plain: linear-gradient(164deg, #353a44, #222630 57%, #2f343e);
+  --lg-glow: rgb(214 236 255 / 7%);
+  --lg-flash: rgb(216 242 255 / 6%);
+  --lg-shade-color: rgb(3 10 26 / 14%);
   --lg-hair: rgb(0 0 0 / 55%);
   --lg-shade: .25;
-  --lg-glint: .35;
-  --lg-reflection: rgb(146 202 255 / .13);
+  --lg-glint: .33;
+  --lg-reflection: rgb(146 202 255 / .065);
 }
 .lg-layer[data-glass="media"] {
-  --lg-blur: 3px;
+  --lg-blur: 2px;
+  --lg-grade: saturate(1.4) brightness(.82);
   --lg-glint: .77;
   --lg-tint: rgb(12 16 26 / 52%);
   --lg-depth: 5px;
 }
-.lg-layer[data-glass="menu"] { --lg-blur: 17px; --lg-depth: 7px; }
-.lg-layer[data-glass="rail"] { --lg-blur: 19px; --lg-depth: 5px; }
-.lg-layer[data-glass="dock"] { --lg-blur: 11px; --lg-depth: 7px; }
-.lg-layer[data-glass="bar"] { --lg-blur: 14px; --lg-depth: 6px; }
+/* 弹层悬在文字和封面之间，四边须连成一片，不能露出底下的字或封面硬边。 */
+.lg-layer[data-glass="menu"] {
+  --lg-blur: 6px;
+  --lg-depth: 9px;
+  --lg-veil: rgb(0 0 0 / 96%);
+}
+.lg-layer[data-glass="rail"] { --lg-blur: 12px; --lg-depth: 5px; }
+.lg-layer[data-glass="dock"] { --lg-blur: 4.5px; --lg-depth: 7px; }
+.lg-layer[data-glass="bar"] { --lg-blur: 5px; --lg-depth: 8px; }
 .lg-backing {
   background: var(--lg-tint);
-  -webkit-backdrop-filter: saturate(1.55) blur(var(--lg-blur));
-  backdrop-filter: saturate(1.55) blur(var(--lg-blur));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) var(--lg-grade);
+  backdrop-filter: blur(var(--lg-blur)) var(--lg-grade);
 }
-/* WebKit 有时会合成未模糊的底图。文字区先用实色隔开，再透入下方海报的柔光。 */
+/* 在位移限定采样面之前柔化背景，避免卷积在边缘采到透明像素、露出原图。 */
+.lg-layer[data-lens="native"] .lg-backing {
+  backdrop-filter: blur(var(--lg-blur)) var(--lg-refraction) var(--lg-grade);
+}
+/* WebKit 在叠放滤镜时可能漏出原始文字。用独立底面隔开，再投影柔化后的封面。 */
 .lg-layer:not([data-lens="native"]):is([data-glass="bar"], [data-glass="menu"], [data-glass="dock"]) .lg-backing {
-  background: var(--apl-surface);
+  background: var(--lg-plain);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 .lg-wash {
   width: 100%;
   height: 100%;
-  opacity: .24;
-  filter: blur(11px) saturate(1.52);
+  opacity: .93;
+  /* 投影是独立图像。WebKit 先模糊再位移会裁掉上边缘，需先位移再柔化。 */
+  filter: var(--lg-image-filter) blur(var(--lg-blur)) var(--lg-grade);
 }
-html[data-ani-mode="dark"] .lg-wash { opacity: .18; }
+html[data-ani-mode="dark"] .lg-wash { opacity: .89; }
 .lg-wash[width="0"] { visibility: hidden; }
 .lg-layer[data-glass="rail"] .lg-backing { background: var(--lg-rail-tint, var(--lg-tint)); }
-/* 两个同级面。外缘只位移真实背景，中心以磨砂承接文字，避免背后的字形透出。 */
-.lg-layer[data-lens="native"]::before {
-  backdrop-filter: var(--lg-refraction) saturate(1.35);
-}
+/* 最外沿也保留同一层柔焦，仅让一小部分折射的细节穿过倒角。 */
 .lg-layer[data-lens="native"] .lg-backing,
 .lg-layer[data-lens="image"]:has(.lg-projection) .lg-backing {
-  mask-image: linear-gradient(to right, #0004, black var(--lg-depth), black calc(100% - var(--lg-depth)), #0004),
-              linear-gradient(to bottom, #0004, black var(--lg-depth), black calc(100% - var(--lg-depth)), #0004);
+  mask-image: linear-gradient(to right, var(--lg-veil), black var(--lg-depth), black calc(100% - var(--lg-depth)), var(--lg-veil)),
+              linear-gradient(to bottom, var(--lg-veil), black var(--lg-depth), black calc(100% - var(--lg-depth)), var(--lg-veil));
   mask-composite: intersect;
 }
-/* 普通 SVG 滤镜仅折射允许显示的封面边缘，文字区不投影。 */
 .lg-projection {
   width: 100%;
   height: 100%;
   filter: var(--lg-image-filter);
-  mask-image: linear-gradient(to right, black, transparent var(--lg-depth), transparent calc(100% - var(--lg-depth)), black),
-              linear-gradient(to bottom, black, transparent var(--lg-depth), transparent calc(100% - var(--lg-depth)), black);
 }
 .lg-layer::before, .lg-layer::after {
   content: "";
@@ -131,10 +147,20 @@ html[data-ani-mode="dark"] .lg-wash { opacity: .18; }
   border-radius: inherit;
   pointer-events: none;
 }
-.lg-layer::before {
-  background: linear-gradient(163deg, #fff3, #ffffff05 44%, transparent 62%, #ffffff12);
+.lg-layer[data-lens="native"]::before {
+  backdrop-filter: var(--lg-refraction) saturate(1.16);
+}
+.lg-layer[data-lens="native"]::before, .lg-projection {
+  mask-image: linear-gradient(to right, black, transparent var(--lg-depth), transparent calc(100% - var(--lg-depth)), black),
+              linear-gradient(to bottom, black, transparent var(--lg-depth), transparent calc(100% - var(--lg-depth)), black);
+}
+/* 菜单常落在表单或列表上。倒角下再接一层柔焦，让透明像素也不会露出底层的正文。 */
+.lg-layer[data-glass="menu"][data-lens="native"]::before {
+  backdrop-filter: blur(4px);
+  mask-image: none;
 }
 .lg-layer::after {
+  background: linear-gradient(158deg, var(--lg-glow), transparent 31%, var(--lg-shade-color) 72%, transparent 103%);
   box-shadow: inset 0 0 0 .55px var(--lg-hair),
               inset 0 1.1px 2.5px rgb(255 255 255 / calc(.42 * var(--lg-glint))),
               inset 0 -1px 2px rgb(16 32 57 / var(--lg-shade)),
@@ -142,7 +168,9 @@ html[data-ani-mode="dark"] .lg-wash { opacity: .18; }
 }
 .lg-shine {
   background: radial-gradient(ellipse 126px 92px at var(--lg-x) var(--lg-y),
-              rgb(255 255 255 / calc(.65 * var(--lg-glint))), var(--lg-reflection) 47%, transparent 96%);
+              var(--lg-flash), var(--lg-reflection) 47%, transparent 96%),
+              radial-gradient(ellipse 80% 120% at var(--lg-x) var(--lg-y), var(--lg-glow), transparent 80%),
+              linear-gradient(var(--lg-angle), transparent 15%, var(--lg-shade-color) 40%, transparent 78%);
   opacity: var(--lg-power);
   transition: opacity .26s ease-out;
 }
@@ -168,8 +196,9 @@ html[data-ani-mode="dark"] .lg-wash { opacity: .18; }
 }
 /* 圆形控件的过渡宽度沿半径计算，四个斜角和上下边缘一样透光。 */
 .lg-layer[data-glass="media"]:is([data-lens="native"], [data-lens="image"]) .lg-backing {
-  mask-image: radial-gradient(circle closest-side, black calc(100% - var(--lg-depth)), #0005);
+  mask-image: radial-gradient(circle closest-side, black calc(100% - var(--lg-depth)), var(--lg-veil));
 }
+.lg-layer[data-glass="media"][data-lens="native"]::before,
 .lg-layer[data-glass="media"] .lg-projection {
   mask-image: radial-gradient(circle closest-side, transparent calc(100% - var(--lg-depth)), black);
 }

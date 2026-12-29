@@ -89,8 +89,8 @@ const toggles = [
       <label :for="uid + '-glass'">
         动态玻璃
         <small :id="uid + '-glass-help'" class="glass-description">
-          <span class="glass-solid">系统要求降低透明度或增强对比度，已使用实色背景。</span>
-          <span class="glass-still">系统已开启减少动态效果，保留静态玻璃质感。</span>
+          <span class="glass-solid">已按系统显示设置改用实色背景。</span>
+          <span class="glass-still">系统已减少动态效果，保留静态玻璃。</span>
           <span class="glass-regular">导航和菜单的光影随指针与触摸变化。</span>
         </small>
       </label>
@@ -190,10 +190,12 @@ const toggles = [
     gap: 8px 16px;
 }
 .display-line:has(.display-modes) { flex-wrap: wrap; }
-.glass-solid, .glass-still,
-html[data-tahoe-motion="reduced"] .glass-regular { display: none; }
+/* 三种说明共用一格，以最长的一段留位。系统切换显示偏好时，下方已展开的选单不应跳动。 */
+.display-line .glass-description { display: grid; }
+.glass-description > span { grid-area: 1 / 1; visibility: hidden; }
+html:not([data-tahoe-motion="reduced"]) .glass-regular,
 html[data-tahoe-glass="solid"] .glass-solid,
-html[data-tahoe-glass="on"][data-tahoe-motion="reduced"] .glass-still { display: inline; }
+html[data-tahoe-glass="on"][data-tahoe-motion="reduced"] .glass-still { visibility: visible; }
 .display-line + :is(.display-line, .display-select) { border-top: 1px solid var(--apl-separator, #8884); }
 .display-line > label { flex: 1; min-width: 0; cursor: pointer; }
 .display-line > .v-switch { flex: none; }

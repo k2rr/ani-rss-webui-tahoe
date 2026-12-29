@@ -17,6 +17,11 @@ html[data-ani-preset="apple"] .snackbar-host > .slide-y-reverse-transition-leave
     pointer-events: none;
     interactivity: inert;
 }
+/* 选择器在离场结束时把焦点交还输入框。提前 inert 会让 Chromium 先把它丢到 body。 */
+html[data-ani-preset="apple"] .v-menu:not(.v-overlay--active) >
+.v-overlay__content:is(.v-select__content, .v-combobox__content):focus-within {
+    interactivity: auto;
+}
 
 .apl-reveal {
     display: grid;

@@ -86,6 +86,14 @@ function stopHighlight() {
   highlight = undefined
 }
 
+// 用户在设置页入场中就打开下拉菜单时，先让输入框抵达终点，再按它的真实位置展开。
+function settlePicker(event: FocusEvent) {
+  if (!compact.value || !(event.target instanceof Element) || !event.target.closest('.v-select, .v-combobox')) return
+  for (const motion of pane.value?.getAnimations() ?? []) {
+    if (motion instanceof CSSAnimation && motion.animationName === 'apl-forward') motion.finish()
+  }
+}
+
 onMounted(() => {
   reduced.addEventListener('change', stopHighlight)
   observer = new ResizeObserver(() => {
@@ -226,6 +234,7 @@ defineExpose({showTarget})
                       :headings="headings" :compact="compact" @navigate="showTarget"/>
 
       <div v-if="!indexOnly" :key="tab" ref="pane" class="apl-pref-pane" tabindex="-1" :inert="locked && !!store.savedConfig" :aria-busy="locked"
+           @focusin.capture="settlePicker"
            :class="compact ? 'apl-forward' : 'apl-fade-in'" role="region" :aria-label="current?.label">
         <PluginSettings v-if="tab === 'plugin'"/>
         <AboutSettings v-else-if="tab === 'about'"/>

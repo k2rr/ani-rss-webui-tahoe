@@ -17,7 +17,17 @@ const profile = Float32Array.from({length: 257}, (_, i) => {
 })
 const peak = Math.max(...profile)
 
-function drawMap(width: number, height: number, radius: number, rim: number) {
+// 浅凸面让整个背景向光轴取样。u(1-u²) 在光轴和边缘归零，峰值约为 0.385。
+// 长条的横向位移设上限，避免侧栏或横屏工具栏像放大镜一样拉长海报。
+function curvature(size: number, depth: number, samples: number) {
+  const strength = 2.598 * Math.min(.46, size * .032 / depth) * 127
+  return Float32Array.from({length: samples}, (_, i) => {
+    const u = 1 - 2 * (i + .5) / samples
+    return u * (1 - u * u) * strength
+  })
+}
+
+function drawMap(width: number, height: number, radius: number, rim: number, depth: number) {
   // 与设备像素比无关。小控件适当超采样，长面板限制边长和总像素。
   const scale = Math.min(1.5, 1280 / Math.max(width, height), Math.sqrt(maxPixels / (width * height)))
   const canvas = document.createElement('canvas')
@@ -27,6 +37,8 @@ function drawMap(width: number, height: number, radius: number, rim: number) {
   if (!context) return
   const pixels = context.createImageData(w, h)
   const data = pixels.data
+  const xCurve = curvature(width, depth, w)
+  const yCurve = curvature(height, depth, h)
   for (let y = 0; y < h; y++) {
     const py = (y + .5) * height / h
     const top = Math.min(py, height - py)
@@ -41,12 +53,14 @@ function drawMap(width: number, height: number, radius: number, rim: number) {
       const dx = Math.max(0, radius - left)
       const length = Math.sqrt(dx * dx + dy * dy)
       const distance = length ? radius - length : Math.min(left, top)
-      if (distance <= 0 || distance >= rim) continue
-      const offset = profile[Math.round(256 * distance / rim)] * 127 / peak
+      if (distance <= 0) continue
+      const t = Math.min(1, distance / rim)
+      const body = t * t * (3 - 2 * t)
+      const offset = profile[Math.round(256 * t)] * 127 / peak
       const nx = length ? dx / length : Number(left < top)
       const ny = length ? dy / length : Number(top <= left)
-      data[i] += (px < width / 2 ? 1 : -1) * nx * offset
-      data[i + 1] += (py < height / 2 ? 1 : -1) * ny * offset
+      data[i] += (px < width / 2 ? 1 : -1) * nx * offset + xCurve[x] * body
+      data[i + 1] += (py < height / 2 ? 1 : -1) * ny * offset + yCurve[y] * body
     }
   }
   context.putImageData(pixels, 0, 0)
@@ -64,7 +78,7 @@ function acquire(width: number, height: number, options: Optics) {
     cached.users++
     return cached
   }
-  const map = drawMap(width, height, radius, rim)
+  const map = drawMap(width, height, radius, rim, depth)
   if (!map || map === 'data:,') return
   const svg = document.createElementNS(ns, 'svg')
   svg.setAttribute('aria-hidden', 'true')

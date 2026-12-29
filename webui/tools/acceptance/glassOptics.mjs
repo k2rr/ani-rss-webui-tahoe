@@ -49,7 +49,8 @@ async function check(page, native, radius) {
   const points = [
     [2, 50], [301, 50], [148, 2], [148, 93],
     [d, d], [303 - d, d], [d, 95 - d], [303 - d, 95 - d],
-    [150, 50], [159, 31], [130, 29], [132, 52],
+    [78, 52], [225, 52], [150, 30], [150, 64],
+    [150, 50], [152, 48], [153, 46], [149, 47],
   ]
   await page.evaluate((r) => document.body.style.setProperty('--radius', r + 'px'), radius)
   const before = await sample(page, points)
@@ -62,11 +63,13 @@ async function check(page, native, radius) {
   assert.equal(await page.locator('#back').getAttribute('data-lens'), native ? 'native' : 'image')
   await page.evaluate((r) => { location.hash = '/settings?radius=' + r }, radius)
   const after = await sample(page, points)
-  // 直边仅翻转法线方向的条纹，四角同时翻转红绿两组，中央区域完全不动。
+  // 直边仅翻转法线方向的条纹，四角同时翻转红绿两组。
+  // 8–11 位于倒角以内的浅凸面，仍沿各自轴向偏折。12–15 紧邻光轴，不应偏移。
   for (const layer of [0, 1]) {
     for (const [i, point] of points.entries()) {
       for (const channel of [0, 1]) {
-        const shifted = (native || layer === 1) && (i < 4 ? (i >> 1) === channel : i < 8)
+        const bends = i < 4 ? (i >> 1) === channel : i < 8 || (i < 12 && ((i - 8) >> 1) === channel)
+        const shifted = (native || layer === 1) && bends
         const delta = Math.abs(before[layer][i][channel] - after[layer][i][channel])
         assert.ok(shifted ? delta > 200 : delta < 8,
           `radius=${radius} layer=${layer} xy=${point} channel=${channel} delta=${delta} shifted=${shifted}`)

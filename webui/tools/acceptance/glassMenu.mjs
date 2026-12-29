@@ -75,6 +75,11 @@ async function check(browser, width, height, mode, placement) {
     await time(80)
     const middle = await sample('separating')
     await time(224)
+    // 原版用 CSS 过渡，WebKit 的合成时间线不会与虚拟 JS 时钟同时前进。
+    // 直接等原版菜单停止缩放，再测短屏安全边距和末行可见性。
+    if (mode === 'off') {
+      await surface.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)))
+    }
     const end = await sample('open')
     assert.ok(!end.flowing && !end.linked)
     assert.equal(await menu.locator('button').count(), 5)

@@ -11,6 +11,16 @@ const pref = 'ani-webui-tahoe-liquid-glass'
 const layers = '.lg-layer, .lg-projection, .rail-scenery, .apl-liquid-selection, [data-apl-flow], filter[id^="tahoe-lens-"]'
 const focused = el => document.activeElement === el
 const waitPaint = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+async function closePopover(page) {
+  // Vuetify 用下一轮任务登记顶层菜单。仅等两次绘制在后台窗口里仍可能早于登记。
+  const popup = page.locator('.v-menu.v-overlay--active > .lg-popover')
+  await popup.evaluate(async el => {
+    await new Promise(done => setTimeout(done, 0))
+    await Promise.all(el.getAnimations().map(motion => motion.finished))
+  })
+  await page.keyboard.press('Escape')
+  await page.locator('.lg-popover').waitFor({state: 'hidden'})
+}
 const scroll = async (page, top) => {
   await page.evaluate(top => scrollTo({top, behavior: 'instant'}), top)
   await waitPaint(page)
@@ -204,8 +214,9 @@ async function run(browser, engine, width) {
     if (engine === 'webkit') await filter.locator('.lg-wash:not([width="0"])').waitFor()
     await page.waitForTimeout(325)
     const pixels = await displacement(page, filter)
-    assert.ok(pixels.edge > 20 && pixels.centerPeak < pixels.edgePeak / 3, JSON.stringify({engine, width, pixels}))
-    checks.push('页面实测边缘折射、文字区稳定')
+    assert.ok(pixels.edge > 20 && pixels.centerMean > 1 && pixels.edgeMean > pixels.centerMean &&
+      pixels.centerPeak < pixels.edgePeak, JSON.stringify({engine, width, pixels}))
+    checks.push('页面实测整面折射、倒角更强、文字区稳定')
     const status = page.locator('.statuses button').nth(1)
     await status.evaluate(el => el.focus({preventScroll: true}))
     await page.emulateMedia({contrast: 'more'})
@@ -251,10 +262,7 @@ async function run(browser, engine, width) {
     await page.waitForSelector('.filters.can-pin')
     await page.locator('.toolbar button[aria-label=订阅选项]').click()
     await page.locator('.lg-popover .lg-layer').waitFor()
-    // Vuetify 在下一轮任务才把新浮层登记为键盘事件的顶层接收者。
-    await waitPaint(page)
-    await page.keyboard.press('Escape')
-    await page.locator('.lg-popover').waitFor({state: 'hidden'})
+    await closePopover(page)
     checks.push('短屏多选、菜单回收')
     for (const [path, trigger, panel] of [
       ['logs', '.sources', '.source-list'], ['settings/basic', '.apl-pref-jump', '.apl-pref-jump-menu'],
@@ -264,9 +272,7 @@ async function run(browser, engine, width) {
       await page.waitForSelector('.lg-popover .lg-layer')
       const fill = await page.locator('.lg-popover ' + panel).evaluate(el => getComputedStyle(el).backgroundColor)
       assert.equal(fill, 'rgba(0, 0, 0, 0)')
-      await waitPaint(page)
-      await page.keyboard.press('Escape')
-      await page.locator('.lg-popover').waitFor({state: 'hidden'})
+      await closePopover(page)
     }
     checks.push('日志来源与设置分组')
     await visit('settings/basic', '[data-pref-target=liquidGlass] label')

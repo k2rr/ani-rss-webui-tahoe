@@ -82,7 +82,7 @@ function project(surface: Surface, lens: DOMRect, image: Cover, rect: DOMRect, u
   }
 }
 
-// 把同一张投影缩到每 8 个 CSS 像素采一个样本，给文字区铺底。没有海报时不透出正文。
+// 同一张投影生成柔化的中央景物。保留大致轮廓，所有文字仍由界面本身单独绘制。
 function tint({canvas, wash}: Surface, lens: DOMRect | undefined, drawn: boolean) {
   if (!wash) return
   const dest = wash.canvas
@@ -90,16 +90,22 @@ function tint({canvas, wash}: Surface, lens: DOMRect | undefined, drawn: boolean
     if (dest.width) dest.width = 0
     return
   }
-  const w = Math.ceil(lens.width / 8)
-  const h = Math.ceil(lens.height / 8)
+  const w = Math.ceil(canvas.width / 4)
+  const h = Math.ceil(canvas.height / 4)
   if (dest.width !== w) dest.width = w
   if (dest.height !== h) dest.height = h
   wash.globalCompositeOperation = 'copy'
+  wash.imageSmoothingQuality = 'medium'
   wash.drawImage(canvas, 0, 0, w, h)
 }
 
 function prepare({el, ctx, canvas}: Surface) {
   if (!el.isConnected || el.closest('[hidden]')) return
+  // 对话框已经挡住内容区。叠在上面的菜单不能越过它投影后面的封面。
+  if (el.dataset.glass === 'menu' && document.querySelector('.v-dialog.v-overlay--active')) {
+    if (canvas.width) canvas.width = 0
+    return
+  }
   const lens = el.getBoundingClientRect()
   if (!lens.width || !lens.height || lens.bottom <= 0 || lens.top >= innerHeight ||
     lens.right <= 0 || lens.left >= innerWidth || getComputedStyle(el).visibility !== 'visible') {
