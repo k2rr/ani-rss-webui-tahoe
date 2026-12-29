@@ -124,7 +124,9 @@ function navigate(e: KeyboardEvent) {
   if (typing) {
     // 依次匹配可见名称、字段名或页码，月份支持直接输入 202607。
     const character = key.normalize('NFKC').toLowerCase()
-    query = (e.timeStamp - lastKey < 900 ? query : '') + character
+    // 年月固定六位，紧接着键入另一组年月时无需先等待超时。
+    const continuing = e.timeStamp - lastKey < 900 && (!month || query.length < 6)
+    query = (continuing ? query : '') + character
     lastKey = e.timeStamp
     const find = (prefix: string) => options.findIndex(item => month
       ? String(item.key).replace('-', '').startsWith(prefix)
@@ -134,7 +136,14 @@ function navigate(e: KeyboardEvent) {
       query = character
       match = find(query)
     }
-    if (match < 0) return
+    if (match < 0) {
+      // 月份可以不连续。前五位命中过的月份不能成为第六位未命中时的回车目标。
+      if (month) {
+        highlight.value = undefined
+        reveal(active.value)
+      }
+      return
+    }
     i = match
   } else {
     query = ''
