@@ -5,6 +5,7 @@
 ## 看哪里
 
 - **订阅**　向下滚动，让海报从筛选栏下方滑过。封面的颜色在边缘折转，文字留在原位。进多选模式后，顶边留给批量操作。横屏太矮或筛选项占用过高时，筛选栏随内容滚动。
+- **放送月份**　点「全部月份」展开圆角菜单。勾号标记已选月份，指针悬停或方向键移动只改变高亮。按回车确认，按 Escape 取消。月份较多时可直接键入年月，例如 202607。菜单和侧栏共用年月写法，关闭动态玻璃时也可使用。
 - **头像菜单**　菜单从头像展开，连接处逐渐收窄、分开。按 Escape 退回，或在展开中途收起，焦点回到头像。屏幕空间不足时直接就位，菜单内部可滚动。
 - **导航和分段**　在「总览」切换放送日，在「订阅」切换启用状态，再连续往回点。选中片从屏幕上的当前位置接续，图标和文字保持清楚。多个选项同时选中的场景分别高亮。
 - **总览**　让指针经过封面上的箭头，再按住、移开。光线随位置改变，松开后外缘回弹。手机底栏也能响应触摸，滚动取消触摸时释放按压状态。
@@ -44,22 +45,24 @@ node --run demo:apple
 node tools/acceptance/serve.mjs
 ```
 
-浏览器打开 [本机演示](http://127.0.0.1:18794/#/settings/basic)。保留服务，在另一个终端的 `webui` 目录执行以下检查。常规测试使用合成条纹或占位图。加 `swap` 可对调桌面和窄屏的系统明暗偏好。Edge 两条命令需要本机安装 Microsoft Edge。
+浏览器打开 [本机演示](http://127.0.0.1:18794/#/settings/basic)。保留服务，在另一个终端的 `webui` 目录执行以下检查。常规测试使用合成条纹或占位图。加 `swap` 可对调桌面和窄屏的系统明暗偏好。Edge 相关命令需要本机安装 Microsoft Edge。
 
 ```sh
 node tools/acceptance/glassOptics.mjs
 node tools/acceptance/glassImageLens.mjs
 node tools/acceptance/glassMenu.mjs
+node tools/acceptance/glassMonth.mjs
 node tools/acceptance/glassSelection.mjs
 for browser in chromium-webkit edge
 do
   node tools/acceptance/glass.mjs http://127.0.0.1:18794/ "$browser"
   node tools/acceptance/glass.mjs http://127.0.0.1:18794/ "$browser" swap
 done
+node tools/acceptance/glassMonth.mjs http://127.0.0.1:18794/ edge
 node tools/acceptance/glassPerf.mjs http://127.0.0.1:18794/ light
 node tools/acceptance/glassPerf.mjs http://127.0.0.1:18794/ dark
 ```
 
-折射检查比较页面实际合成的像素。它将同一张位移贴图的强度归零，分别测量边缘和中央的色差，并检查文字边界未变。性能检查覆盖冷加载、滚动、按压、空闲和关闭后的清理。布局次数与帧间隔应在同机比较。
+月份检查先使用演示订阅，再用 72 个月的候选验证滚动、跨年定位和后台刷新。折射检查比较页面实际合成的像素。它将同一张位移贴图的强度归零，分别测量边缘和中央的色差，并检查文字边界未变。性能检查覆盖冷加载、滚动、按压、空闲和关闭后的清理。布局次数与帧间隔应在同机比较。
 
 按[构建说明](../BUILD.md)生成插件后，可以用 `tools/acceptance/isolated/exercise.py` 的临时 ANI-RSS 4.1.7 检查真实登录、不同挂载路径和设置写入。执行 `node tools/acceptance/isolated/upgrade.mjs --store - /path/to/ani-rss-plugin-webui-tahoe.jar` 时，末尾传入已发布 v1.0.0 的原包，脚本按摘要校验并核对切换前后实际加载的脚本。不要在生产实例执行这些回归。

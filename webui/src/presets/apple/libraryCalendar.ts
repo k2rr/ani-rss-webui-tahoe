@@ -13,6 +13,12 @@ export function calendarMonth(date: Date): number {
   return date.getFullYear() * 12 + date.getMonth()
 }
 
+export function monthLabel(key: string): string {
+  return /^(\d{4})-(0[1-9]|1[0-2])$/.test(key)
+    ? key.slice(0, 4) + '年' + Number(key.slice(5)) + '月'
+    : key
+}
+
 export function followingMonths(
   subscriptions: readonly Ani[], current: number, previous: readonly FollowingMonth[] = [],
   random: () => number = Math.random,
@@ -37,8 +43,7 @@ export function followingMonths(
     const {count, covers} = buckets.get(key)!
     const old = previous.find(group => group.key === key)?.cover
     const cover = old && covers.includes(old) ? old : covers.length ? covers[Math.floor(random() * covers.length)] : undefined
-    const label = key.slice(0, 4) + '年' + Number(key.slice(5)) + '月'
-    return {key, label, count, cover}
+    return {key, label: monthLabel(key), count, cover}
   })
 }
 

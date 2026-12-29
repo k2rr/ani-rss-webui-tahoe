@@ -8,7 +8,7 @@ import {collectionRequest} from './collection.ts'
 import {cachedHashes, releaseInput, subjectAddress, subscriptionIssue, subscriptionPayload, validFeedAddress} from './subscription.ts'
 import {mediaFileUrl} from './mediaRoute.ts'
 import {splitHeading} from '../src/presets/apple/headings.ts'
-import {calendarMonth, followingMonths} from '../src/presets/apple/libraryCalendar.ts'
+import {calendarMonth, followingMonths, monthLabel} from '../src/presets/apple/libraryCalendar.ts'
 import {episodeNumber, fitText, localResource, matchingResources, mediaFormat, releaseDate} from '../src/presets/apple/preview.ts'
 import {groupPicked} from '../src/components/ani/batch.ts'
 import {LOCAL_PLAYER_DIR} from '../src/presets/ids.ts'
@@ -29,6 +29,10 @@ import {localPlayer} from '../tools/local-player.mjs'
         ['2025-01', 2, 'second'], ['2024-12', 1, undefined], ['2024-11', 1, undefined], ['2024-02', 1, 'leap'],
     ])
     assert.equal(result[0].label, '2025年1月')
+    assert.equal(monthLabel('2024-12'), '2024年12月')
+    assert.equal(monthLabel('2026-00'), '2026-00')
+    assert.equal(monthLabel('2025'), '2025')
+    assert.equal(monthLabel(''), '')
     assert.equal(followingMonths(fixture, anchor, [], () => 0)[0].cover, 'first')
     assert.deepEqual(followingMonths(fixture.slice().reverse(), anchor, result, () => 0), result)
     fixture[5].enable = false

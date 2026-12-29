@@ -9,6 +9,7 @@ import {libraryRequest, reloadAction, rssAction} from './libraryActions'
 import {useAniScreen} from '@/composables/useAniScreen'
 import AniDialogs from '@/components/ani/AniDialogs.vue'
 import LibrarySearch from './LibrarySearch.vue'
+import MonthFilter from './MonthFilter.vue'
 import LibraryItem from './LibraryItem.vue'
 import LibraryList from './LibraryList.vue'
 import LibraryMenu, {type MenuAction} from './LibraryMenu.vue'
@@ -41,6 +42,12 @@ const batchBar = ref<HTMLElement>()
 const batchHeight = ref(0)
 const selectButton = ref<HTMLButtonElement>()
 const filters = ref<HTMLElement>()
+const showMonth = computed(() => ani.seasons.length > 1 || !!ani.season)
+watch(showMonth, visible => {
+  if (!visible && filters.value?.querySelector('.month-trigger:focus')) {
+    filters.value.querySelector<HTMLButtonElement>('.statuses [aria-pressed="true"]')?.focus({preventScroll: true})
+  }
+})
 const {floating, pinned, height: filterHeight} = useFloatingFilters(filters, selectMode)
 watch(() => [ani.status, ani.season], () => {
   if (pinned.value && filters.value?.isConnected) window.scrollTo({top: 0, behavior: 'instant'})
@@ -159,14 +166,7 @@ function onKey(event: KeyboardEvent) {
           {{ filter.label }}
         </button>
       </Segments>
-      <label v-if="ani.seasons.length > 1 || ani.season" class="season">
-        <select v-model="ani.season" aria-label="按放送月份筛选">
-          <option value="">全部月份</option>
-          <option v-if="ani.season && !ani.seasons.includes(ani.season)" :value="ani.season">{{ ani.season }}</option>
-          <option v-for="season in ani.seasons" :key="season" :value="season">{{ season }}</option>
-        </select>
-        <SymbolIcon name="chevron-down" :size="13"/>
-      </label>
+      <MonthFilter v-if="showMonth" v-model="ani.season" :months="ani.seasons"/>
       <div class="summary" :class="{active: ani.filtering}">
         <button v-if="ani.filtering" type="button" class="text-action" @click="clearFilters">清除筛选</button>
         <span role="status">{{ ani.filtered.length }} 项</span>
@@ -231,7 +231,7 @@ function onKey(event: KeyboardEvent) {
   container: library / inline-size;
   --list-offset: calc(var(--pinned-height) + max(8px, env(safe-area-inset-top)));
 }
-.toolbar, .filters, .summary, .batch, .season, .text-action {
+.toolbar, .filters, .summary, .batch, .text-action {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -254,7 +254,6 @@ h1 + .views { margin-left: auto; }
 .text-action[aria-expanded="true"] :deep(svg) { transform: rotate(180deg); }
 @media (hover: hover) and (pointer: fine) {
   .text-action:enabled:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .season:hover select { color: var(--apl-accent); }
 }
 button:disabled { cursor: default; opacity: .45; }
 .filters {
@@ -298,19 +297,6 @@ button:disabled { cursor: default; opacity: .45; }
   white-space: nowrap;
 }
 .statuses button { min-width: 68px; }
-.season {
-  position: relative;
-  color: var(--apl-secondary);
-}
-.season select {
-  padding: 0 25px 0 5px;
-  min-height: 36px;
-  appearance: none;
-  cursor: pointer;
-  color: var(--apl-text);
-}
-.season option { background: var(--apl-surface); }
-.season :deep(svg) { position: absolute; right: 5px; pointer-events: none; }
 .summary {
   margin-left: auto;
   gap: 16px;
@@ -427,10 +413,9 @@ button:disabled { cursor: default; opacity: .45; }
   .toolbar .apl-primary span { display: none; }
   .toolbar .apl-primary { width: 44px; padding: 0; }
   .statuses button { min-width: 54px; padding-inline: 5px; }
-  .season select { padding-left: 0; }
 }
 @media (max-width: 760px), (pointer: coarse) {
-  .text-action, .season select, .toolbar .apl-icon-btn, .toolbar .apl-primary { min-height: 44px; }
+  .text-action, .toolbar .apl-icon-btn, .toolbar .apl-primary { min-height: 44px; }
   .toolbar .apl-icon-btn { width: 44px; }
   .apl-segments button { min-height: 38px; }
 }
