@@ -2,6 +2,8 @@
 import {computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch} from 'vue'
 import {subjectAddress} from '@shared/subscription'
 import {collectionPath, collectionSubgroup, currentCollection, reviewCollection, verifyCollection, type CollectionReview} from '@shared/collection'
+import {checkMagnetTask, type ResolvedMagnet} from '@shared/collectionMagnet'
+import {getToken} from '@shared/http'
 import {useConfigStore} from '@/stores/config'
 import {useReturnFocus} from '@/composables/useReturnFocus'
 import {copyPreviewText} from './copyPreviewText'
@@ -71,6 +73,11 @@ function blankAni(): Ani {
 
 const busy = ref('')
 const files = ref<File | File[] | null>(null)
+const source = ref<'file' | 'magnet'>('file')
+const magnet = shallowRef<ResolvedMagnet>()
+let magnetSession = ''
+let needsMagnetGroup = false
+let checking: AbortController | undefined
 const previewError = ref('')
 const lookupNote = ref('')
 const formError = ref('')
@@ -92,15 +99,7 @@ function begin(operation: string) {
 function finish(ticket: number) {
   if (ticket === generation) busy.value = ''
 }
-/*
- * 合集只收 .torrent。
- *
- * 上游 3.2.34 给 CollectionInfo.torrent 开了第二种含义（磁力链接，后端看开头是不是
- * `magnet:?` 分流），3.2.38（b4fc29a「移除合集下载磁力链接支持」）又收掉了 ——
- * 磁力要先在服务端 DHT 上把元数据捞回来才认得出里面有哪些集，慢的时候几十秒，
- * 而「预览命中哪些集」正是这个框存在的理由。所以那个二选一的开关一并去掉，
- * 磁力链接仍然可以从「其它 RSS」那条路进来。
- */
+// 交给宿主的始终是同一份 Base64 种子。磁力原文只存在于独立输入框和解析请求中。
 const data = ref<CollectionInfo>({torrent: '', ani: blankAni(), bgmInfo: {}})
 const hasSubject = computed(() => !!subjectAddress(data.value.ani?.bgmUrl))
 const choosingSubject = ref(false)
@@ -136,8 +135,12 @@ const toBase64 = (f: File) => new Promise<string>((resolve, reject) => {
 })
 
 function clearTorrent() {
-  generation++
-  busy.value = ''
+  // 获取元数据的同时可以继续搜索或选择番剧。
+  if (!['search', 'pick', 'bgm', 'tmdb', 'fillPath', 'path'].includes(busy.value)) stopPending()
+  magnet.value = undefined
+  magnetSession = ''
+  needsMagnetGroup = false
+  location.value = ''
   data.value.torrent = ''
   review.value = undefined
   previewOpen.value = false
@@ -146,8 +149,36 @@ function clearTorrent() {
   automaticGroup = ''
 }
 
+function switchSource(next: 'file' | 'magnet') {
+  if (source.value === next || locked.value || !model.value) return
+  files.value = null
+  clearTorrent()
+  source.value = next
+}
+
+function onMagnet(result?: ResolvedMagnet) {
+  if (locked.value || !model.value || source.value !== 'magnet') return
+  clearTorrent()
+  if (!result || !supported.value) return
+  magnet.value = result
+  magnetSession = getToken()
+  data.value.torrent = result.torrent
+  needsMagnetGroup = true
+}
+
+// 磁力解析与条目、标题和路径查询可以并行。等这些操作结束后，按最新表单识别一次。
+watch([magnet, canUseSubject, busy], async ([result, selected, operation]) => {
+  if (!result || !needsMagnetGroup || !selected || operation || !model.value) return
+  const ticket = begin('group')
+  try {
+    await guessSubgroup(ticket)
+  } finally {
+    finish(ticket)
+  }
+})
+
 async function onPick(picked: File | File[] | null) {
-  if (locked.value || !model.value) return
+  if (locked.value || !model.value || source.value !== 'file') return
   files.value = picked
   clearTorrent()
   const f = pickedFile(picked)
@@ -176,20 +207,28 @@ async function onPick(picked: File | File[] | null) {
 
 async function guessSubgroup(ticket: number) {
   const previous = data.value.ani?.subgroup
-  if (!canUseSubject.value || !data.value.torrent || (previous && previous !== '未知字幕组' && previous !== automaticGroup)) return
+  if (!canUseSubject.value || !data.value.torrent) return
+  needsMagnetGroup = false
+  if (previous && previous !== '未知字幕组' && previous !== automaticGroup) return
   busy.value = 'group'
   try {
+    checkSession()
     const sub = await api.getCollectionSubgroup(data.value)
+    checkSession()
     if (!sub || ticket !== generation || data.value.ani?.subgroup !== previous) return
     automaticGroup = sub
     data.value.ani = {...data.value.ani, subgroup: sub}
     if (sub === '未知字幕组') ui.info('没有识别出字幕组，可手动填写')
   } catch {
-    if (ticket === generation) ui.warn('没有识别出字幕组，可手动填写')
+    if (ticket !== generation) return
+    if (sessionChanged()) formError.value = changedLogin
+    else ui.warn('没有识别出字幕组，可手动填写')
   }
 }
 
 function stopPending() {
+  checking?.abort()
+  checking = undefined
   generation++
   busy.value = ''
 }
@@ -345,6 +384,23 @@ function failure(error: unknown, fallback: string) {
   return error instanceof Error && !(error instanceof TypeError) && error.message ? error.message : fallback
 }
 
+const changedLogin = '登录状态已更改，请重新解析磁力链接。'
+const sessionChanged = () => !!magnet.value && magnetSession !== getToken()
+function checkSession() {
+  if (sessionChanged()) throw new Error(changedLogin)
+}
+
+// 下载位置请求可能耗时。每次携带种子发送预览前，都要核对解析时的会话。
+const collectionApi = {
+  downloadPath: api.downloadPath,
+  async previewCollection(payload: CollectionInfo) {
+    checkSession()
+    const items = await api.previewCollection(payload)
+    checkSession()
+    return items
+  },
+}
+
 async function doPreview() {
   if (busy.value || !model.value || !canUseSubject.value || !data.value.torrent) return
   const ticket = begin('preview')
@@ -353,7 +409,8 @@ async function doPreview() {
   previewOpen.value = true
   const active = () => ticket === generation && model.value && previewOpen.value
   try {
-    const result = await reviewCollection(api, data.value, active)
+    checkSession()
+    const result = await reviewCollection(collectionApi, data.value, active)
     if (!active() || !currentCollection(data.value, result)) return
     review.value = result
     location.value = result.payload.ani.customDownloadPathTemplate
@@ -378,8 +435,17 @@ async function start() {
   const active = () => ticket === generation && model.value && checked === review.value
   startError.value = ''
   try {
-    const payload = await verifyCollection(api, data.value, checked, active)
+    checkSession()
+    const payload = await verifyCollection(collectionApi, data.value, checked, active)
     if (!active() || !supported.value || !currentCollection(data.value, checked)) return
+    if (source.value === 'magnet') {
+      if (!magnet.value || magnet.value.torrent !== payload.torrent) throw new Error('请重新解析磁力链接。')
+      checkSession()
+      checking = new AbortController()
+      await checkMagnetTask(magnet.value.hash, checking.signal)
+      if (!active() || !supported.value || !currentCollection(data.value, checked)) return
+      checkSession()
+    }
     busy.value = 'start'
     await api.startCollection(payload)
     if (!active()) return
@@ -395,6 +461,7 @@ async function start() {
     startError.value = note
     if (previewOpen.value) previewError.value = note
   } finally {
+    if (ticket === generation) checking = undefined
     finish(ticket)
   }
 }
@@ -412,10 +479,17 @@ watch(model, shown => {
   stopPending()
   previewOpen.value = false
 }, {flush: 'sync'})
+watch(supported, enabled => {
+  if (!enabled && source.value === 'magnet' && !submitting.value) clearTorrent()
+}, {flush: 'sync'})
 onBeforeUnmount(stopPending)
 function reset() {
   if (model.value) return
   files.value = null
+  source.value = 'file'
+  magnet.value = undefined
+  magnetSession = ''
+  needsMagnetGroup = false
   automaticGroup = ''
   location.value = ''
   data.value = {torrent: '', ani: blankAni(), bgmInfo: {}}
@@ -444,6 +518,8 @@ function reset() {
       <v-card-text :inert="locked" :class="{'apl-editor-scroll': apple}">
         <CollectionSetup v-if="CollectionSetup" v-model="data.ani!" v-model:keyword="keyword"
                          v-model:searching="choosingSubject"
+                         :source="source" :magnet="magnet" :active="model && supported" :locked="locked"
+                         @source="switchSource" @magnet="onMagnet"
                          :subject="data.bgmInfo" :ready="hasSubject" :busy="busy" :file="pickedFile(files)"
                          :results="results" :note="lookupNote" @default-path="fillDownloadPath" @file="onPick" @pick="pick" @search="search"
                          @bgm="useBgmName" @tmdb="fetchTmdb"/>

@@ -1,6 +1,6 @@
 # 从源码构建 Tahoe WebUI
 
-本页对应 `v1.0.0`。推荐下载同一版本的[配套源码包](https://github.com/k2rr/ani-rss-webui-tahoe/releases/download/v1.0.0/tahoe-webui-1.0.0-sources.zip)，解压后进入包含本文件的目录。它比 GitHub 自动生成的源码包多一个 `archives/` 目录，里面是播放器、音频、字幕和工具链的上游归档。单独检出仓库时也可以从 [sources.json](sources.json) 逐项下载到 `archives/`，并核对 SHA-256。
+本页对应基于 `v1.0.0` 的合集磁力功能分支。请使用本分支的 WebUI 源码，构建依赖可从 [v1.0.0 配套源码包](https://github.com/k2rr/ani-rss-webui-tahoe/releases/download/v1.0.0/tahoe-webui-1.0.0-sources.zip) 单独取出 `archives/` 目录。也可以从 [sources.json](sources.json) 逐项下载到 `archives/`，并核对 SHA-256。
 
 ## 准备
 
@@ -45,7 +45,7 @@ bash tools/audio/build.sh ../archives
 node --run test
 export ANI_RSS_PLAYER="$PWD/../webplayer/dist"
 export ANI_RSS_REPOSITORY=k2rr/ani-rss-webui-tahoe
-export ANI_RSS_RELEASE_VERSION=1.0.0
+export ANI_RSS_RELEASE_VERSION=1.1.0
 node --run bundle:store
 (cd dist-rc/store && shasum -a 256 -c checksums-jar.txt)
 ```
@@ -65,10 +65,16 @@ node --run bundle:store
 
 ```sh
 (cd tools/acceptance && pnpm install --frozen-lockfile && pnpm exec playwright install chromium webkit)
+node --run demo:apple
+node tools/acceptance/collection-magnet.mjs
 unzip -q dist-rc/store/ani-rss-plugin-webui-tahoe.jar -d dist-rc/expanded
 node tools/acceptance/compare.mjs ../webplayer/dist dist-rc/expanded/META-INF/resources/apple-player
 node tools/acceptance/isolated/upgrade.mjs --store
 ```
+
+`collection-magnet.mjs` 用本地演示数据在 Chromium、WebKit 上检查桌面和手机界面，包括原种子上传、插件缺失、导出失败后改用文件、轮询取消、复核与重复任务保护。脚本只监听临时环回端口。解析插件的 Maven 构建和服务端测试见独立仓库 `ani-rss-plugin-collection-magnet`。真实验收请在隔离实例安装两个包，用自己制作的测试合集核对预览前后任务数、实际筛选与文件名。
+
+要验证 Tahoe 1.0.0 与本分支之间的浏览器缓存升级和回退，可将原版 1.0.0 的 JAR 绝对路径设为 `TAHOE_100_JAR`，然后运行 `node tools/acceptance/isolated/upgrade.mjs --store - "$TAHOE_100_JAR"`。脚本会校验原版摘要，在同一浏览器和同一子路径下先回退、再升级，并逐次比对主脚本。
 
 如需连同服务端验证，请准备 Python 3.10+、JDK 25 和原版 [ANI-RSS 4.1.7](https://github.com/wushuo894/ani-rss/releases/tag/v4.1.7) 的服务端 JAR。以实际文件路径替换下方 `ANI_JAR`。脚本核对后端摘要，在临时目录和环回地址上启动独立实例，退出时清理测试服务。请勿传入自己的配置目录。
 

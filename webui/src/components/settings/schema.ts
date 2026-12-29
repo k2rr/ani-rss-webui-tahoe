@@ -8,7 +8,7 @@
  * 都不是猜的（提取过程见 scratchpad/spec-settings.md）。
  */
 import type {Config, PluginInfo} from '@shared/types'
-import {downloadBuiltins} from '../../../shared/pluginFields.ts'
+import {collectionMagnetPlugin, downloadBuiltins} from '../../../shared/pluginFields.ts'
 
 export type FieldType = 'switch' | 'text' | 'password' | 'number' | 'select' | 'textarea' | 'list'
 
@@ -67,7 +67,9 @@ const DOWNLOAD_TOOLS = downloadBuiltins.map(v => ({title: v, value: v}))
 /** 以运行中的服务注册表为准。未知旧值只在当前选择中保留，不加入新建选项。 */
 export function buildDownloadSections(registeredTools: string[] = [], plugins: PluginInfo[] = [],
     state?: {current?: string; pending: boolean; failed?: boolean; retry: () => void}): SectionDef[] {
-    const names = [...new Set(registeredTools.filter(name => typeof name === 'string' && name.trim()))]
+    // 合集磁力解析沿用内置 qBittorrent。4.1.7 会把它也列入下载工具，选中后反而无法下载合集。
+    const names = [...new Set(registeredTools.filter(name =>
+        typeof name === 'string' && name.trim() && name !== collectionMagnetPlugin))]
     const items = names.map(value => {
         const plugin = plugins.find(p => p.id === value)
         return {value, title: downloadBuiltins.includes(value) ? value : (plugin?.name || value) + '（插件）'}
@@ -79,6 +81,7 @@ export function buildDownloadSections(registeredTools: string[] = [], plugins: P
         : !names.length ? {message: '服务未返回可用的下载器。请检查服务或插件是否已启用。', retry}
         : !state ? undefined
         : !current ? {message: '请选择下载器。'}
+        : current === collectionMagnetPlugin ? {message: '合集磁力解析需要使用内置 qBittorrent。请选择 qBittorrent 并保存设置。'}
         : !names.includes(current) ? {message: '当前下载器未注册。原配置已保留，请检查服务或选择其他下载器。', retry}
         : !downloadBuiltins.includes(current) && !plugins.some(p => p.id === current)
             ? {message: '暂时无法读取此插件的设置。原配置已保留。', retry}

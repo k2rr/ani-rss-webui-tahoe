@@ -144,12 +144,14 @@ export function setErrorHandler(fn: (msg: string) => void): void {
 
 export class ApiError extends Error {
     readonly code: number
+    readonly issue?: string
 
     // 不用 `constructor(public code, ...)` 这种参数属性：Node 的 --experimental-strip-types
     // 是纯剥类型、不做降级，遇到参数属性直接报错，这个模块就没法在 Node 里跑测试了
-    constructor(code: number, message: string) {
+    constructor(code: number, message: string, issue?: string) {
         super(message)
         this.code = code
+        this.issue = issue
         this.name = 'ApiError'
     }
 }
@@ -266,7 +268,20 @@ async function unwrapResult<T>(res: Response, quiet: Quiet, token: string): Prom
         onUnauthorized?.()
     }
     if (!silenced(quiet, code)) onError?.(message)
-    throw new ApiError(code, message)
+    const issue = (json.data as {issue?: unknown} | null)?.issue
+    throw new ApiError(code, message, typeof issue === 'string' ? issue : undefined)
+}
+
+/** 只向当前实例提交敏感参数。禁止同源或跨域重定向，并允许调用方停止等待。 */
+async function postPrivate<T>(path: string, body: unknown, signal: AbortSignal): Promise<T> {
+    const headers = authHeaders()
+    const res = await fetch(toApiUrl(path), {
+        method: 'POST', mode: 'same-origin', redirect: 'error', cache: 'no-store',
+        referrerPolicy: 'no-referrer', signal, body: JSON.stringify(body),
+        headers: {...headers, 'Content-Type': 'application/json'},
+    })
+    signal.throwIfAborted()
+    return (await unwrapResult<T>(res, true, headers.Authorization || '')).data
 }
 
 /** 匿名能力探测独立于当前登录会话，保留业务结果，不触发登出或全局提示。 */
@@ -352,6 +367,7 @@ async function fetchFile(path: string, quiet: Quiet): Promise<{blob: Blob, filen
 }
 
 export const http = {
+    postPrivate,
     get: <T>(path: string) => request<T>(path, 'GET'),
     getQuiet: <T>(path: string) => request<T>(path, 'GET', undefined, true),
     postProbe,

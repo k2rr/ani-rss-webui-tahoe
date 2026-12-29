@@ -33,11 +33,20 @@ if (store) {
   assert.match(next.version, /^[1-9]\d*\.\d+\.\d+$/)
 } else assert.equal(next.version, '0.9.0')
 const marker = [next.id,next.version,store ? 'store' : 'acceptance',next.owner,next.repo].join('|')
-// 第一个位置传 "-" 时只核对 0.9.0 和当前包，不依赖更早的 local.3。
+// 第一个位置传 "-" 时只核对回退包和当前包，不依赖更早的 local.3。
 const legacy = args[0] && args[0] !== '-' ? jar(resolve(args[0])) : null
 if (legacy) assert.equal(legacy.digest, 'c60c5754f320bdccd264d4b9422dabf46c28a71c5d9d78e5a9fbc16f2af2622a')
 const previousBuild = args[1] ? jar(resolve(args[1])) : null
-if (previousBuild) {
+let previousMarker = 'ani-rss-webui-appui|0.9.0|acceptance||'
+if (previousBuild && store && previousBuild.id === next.id) {
+  assert.equal(previousBuild.digest, '93513c535bab9729383ee3a06103f06352f8c0479a61398662ecad44418e6213',
+    '只接受已核对的 Tahoe 1.0.0 回退包')
+  assert.equal(previousBuild.version, '1.0.0')
+  assert.equal(previousBuild.owner, next.owner)
+  assert.equal(previousBuild.repo, next.repo)
+  assert.notEqual(previousBuild.version, next.version)
+  previousMarker = [previousBuild.id, previousBuild.version, 'store', previousBuild.owner, previousBuild.repo].join('|')
+} else if (previousBuild) {
   const accepted = new Set([
     '4761167ad97be3702e6eaca94d7c0d96f6b772c4f973d84c3ce7df07926a518d',
     'ff9e258786f1980a4eae5320b76e5089fbf10ac89c1ae370777ecb92d4d73c62',
@@ -245,7 +254,7 @@ try {
       assert.equal(served, createHash('sha256').update(build.resource(script.slice(2))).digest('hex'))
       const current = await read()
       assert(current.controlled && current.neighbor)
-      assert.equal(current.meta, build === next ? marker : 'ani-rss-webui-appui|0.9.0|acceptance||')
+      assert.equal(current.meta, build === next ? marker : previousMarker)
       history.push({ jar: build.digest, script, served })
     }
     assert.notEqual(history[0].script, history[1].script)

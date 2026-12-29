@@ -5,6 +5,7 @@ import {
 import BANGUMI from './bangumi.json'
 import type {Ani} from '@shared/types'
 import {setToken} from '@shared/http'
+import {parseMagnet} from '@shared/magnet'
 
 /**
  * 演示模式：把 fetch 换成一个只认识 api/ 的假服务端。
@@ -117,7 +118,7 @@ export function installDemo(): void {
             case 'api/downloadTools':
                 return ok(['qBittorrent', 'Transmission', 'Aria2', 'Gopeed'])
             case 'api/downloadPlugins':
-                return ok([{id: 'Gopeed', name: 'Gopeed', params: {fields: [
+                return ok([{id: 'CollectionMagnet', name: '合集磁力解析'}, {id: 'Gopeed', name: 'Gopeed', params: {fields: [
                     {key: 'host', label: '服务地址', placeholder: 'http://server:9999'},
                     {key: 'key', label: '访问令牌', type: 'password'},
                 ]}}])
@@ -198,6 +199,15 @@ export function installDemo(): void {
                 return ok(previewAni(JSON.parse(String(init?.body ?? '{}'))))
             /* 合集：预览和字幕组识别。走 default 的话回的是一句字符串，
                预览窗里 v-for 会把它按字符铺开 —— 演示站上那一窗就是一列乱码 */
+            case 'api/collection-magnet/metadata': {
+                const body = JSON.parse(String(init?.body ?? '{}'))
+                if (body.check) return ok({state: 'clear'})
+                const link = parseMagnet(body.source)
+                await new Promise(resolve => setTimeout(resolve, 850))
+                return ok({state: 'ready', name: '演示合集 · 仅供预览', files: 12, size: 6 * 1024 ** 3,
+                    v1: link.v1 || '', v2: link.v2 || '',
+                    hash: link.v2?.slice(0, 40) || link.v1, torrent: btoa('d4:infod6:lengthi18e4:name8:demo.mkvee')})
+            }
             case 'api/previewCollection': {
                 const ani = JSON.parse(String(init?.body ?? '{}')).ani ?? {}
                 // 合集是整季打包，新建的那条 ani 集数还是 0，不兜一下预览窗就是空的
