@@ -27,11 +27,22 @@ function instrument(endpoint) {
     if (![endpoint, 'getCollectionSubgroup', 'previewCollection', 'startCollection'].includes(path)) return demo(input, init)
     const body = JSON.parse(init.body)
     test.calls.push({ path, body })
+    if (path === 'previewCollection' && test.rows) return Response.json({ code: 200, data: test.rows })
     if (path !== endpoint) return demo(input, init)
     if (init.method !== 'POST' || headers.authorization !== 'demo-token' || url.search || init.mode !== 'same-origin' || init.cache !== 'no-store' ||
         init.redirect !== 'error' || init.referrerPolicy !== 'no-referrer') test.violations.push('解析请求缺少隐私保护')
 
     switch (test.replies.shift()) {
+      case 'collision':
+        return Response.json({ code: 200, data: {
+          state: 'ready', hash: test.hash, v1: test.hash, v2: '', name: '同名测试', size: 200, files: 2,
+          torrent: test.badTorrent, ambiguousFiles: [{ name: '01.mkv', length: 100 }],
+        } })
+      case 'normalized':
+        return Response.json({ code: 200, data: {
+          state: 'ready', hash: test.hash, v1: test.hash, v2: '', name: '下载器文件名测试', size: 201, files: 2,
+          torrent: test.goodTorrent, ambiguousFiles: [{ name: '01.mkv', length: 100 }],
+        } })
       case 'missing':
         return new Response('fixture-key', { status: 404 })
       case 'pending':
@@ -136,6 +147,41 @@ async function run(browser, mobile) {
   assert.deepEqual(fileCalls.map(({ path }) => path), ['getCollectionSubgroup', 'previewCollection'])
   assert.equal(fileCalls.at(-1).body.torrent, buffer.toString('base64'))
 
+  // SPs 先出现但已被排除，预览服务只返回 Main。两条入口都必须阻止 4.1.7 选错文件。
+  const sample = size => Buffer.from('d4:infod5:filesld6:lengthi' + size +
+    'e4:pathl3:SPs6:01.mkveed6:lengthi100e4:pathl4:Main6:01.mkveee4:name4:Testee')
+  await page.evaluate(data => Object.assign(window.test, data), {
+    hash, badTorrent: sample(100).toString('base64'), goodTorrent: sample(101).toString('base64'),
+    rows: [{ title: 'Main/01.mkv', length: 100, episode: 1, reName: 'S01E01.mkv' }],
+  })
+  async function expectBlocked() {
+    await previewButton.click()
+    await preview.getByRole('alert').filter({ hasText: '同名且大小相同' }).waitFor()
+    assert.ok((await preview.innerText()).includes('Main/01.mkv'))
+    assert.equal(await button('完成核对').count(), 0)
+    await button('返回调整').click()
+    await preview.waitFor({ state: 'hidden' })
+    assert.ok(await start.isDisabled())
+    assert.ok(!(await takeCalls()).some(call => call.path === 'startCollection'))
+  }
+  for (const kind of ['collision', 'normalized']) {
+    await button('磁力链接').click()
+    await replies(kind)
+    await input.fill(source)
+    await button('解析磁力').click()
+    await magnet.getByText(/已解析/).waitFor()
+    await expectBlocked()
+    await button('种子文件').click()
+  }
+  for (const size of [100, 101]) {
+    await dialog.locator('input[type=file]').setInputFiles({
+      name: 'same.torrent', mimeType: 'application/x-bittorrent', buffer: sample(size),
+    })
+    if (size === 100) await expectBlocked()
+    else await review()
+  }
+  await takeCalls()
+  await page.evaluate(() => { delete window.test.rows })
   await page.evaluate(() => { window.test.installed = false })
   await button('磁力链接').click()
   await magnet.getByRole('status').filter({ hasText: '安装' }).waitFor()

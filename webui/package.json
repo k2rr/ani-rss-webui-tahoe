@@ -2,7 +2,7 @@
   "name": "ani-rss-webui-tahoe",
   "private": true,
   "type": "module",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "scripts": {
     "dev": "VITE_PRESET=apple ANI_RSS_CHANNEL=acceptance VITE_DEMO=1 vite --host 127.0.0.1",
     "build": "node --run bundle:store",

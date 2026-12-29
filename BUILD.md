@@ -45,7 +45,7 @@ bash tools/audio/build.sh ../archives
 node --run test
 export ANI_RSS_PLAYER="$PWD/../webplayer/dist"
 export ANI_RSS_REPOSITORY=k2rr/ani-rss-webui-tahoe
-export ANI_RSS_RELEASE_VERSION=1.1.0
+export ANI_RSS_RELEASE_VERSION=1.1.1
 node --run bundle:store
 (cd dist-rc/store && shasum -a 256 -c checksums-jar.txt)
 ```
@@ -73,6 +73,8 @@ node tools/acceptance/isolated/upgrade.mjs --store
 ```
 
 `collection-magnet.mjs` 用本地演示数据在 Chromium、WebKit 上检查桌面和手机界面，包括原种子上传、插件缺失、导出失败后改用文件、轮询取消、复核与重复任务保护。脚本只监听临时环回端口。解析插件的 Maven 构建和服务端测试见独立仓库 `ani-rss-plugin-collection-magnet`。真实验收请在隔离实例安装两个包，用自己制作的测试合集核对预览前后任务数、实际筛选与文件名。
+
+单独运行 `node shared/collectionSources.test.ts` 可检查完整清单与筛选后预览的差异。合成种子含 `SPs/01.mkv` 和 `Main/01.mkv`，预览中只保留后者。两者同为 100 字节时，磁力与普通文件入口都应阻止提交。将前者改成 101 字节应能完成核对。两者大小相同时，只选其他不冲突剧集也应能正常复核。请勿在真实下载器提交冲突样本。
 
 要验证 Tahoe 1.0.0 与本分支之间的浏览器缓存升级和回退，可将原版 1.0.0 的 JAR 绝对路径设为 `TAHOE_100_JAR`，然后运行 `node tools/acceptance/isolated/upgrade.mjs --store - "$TAHOE_100_JAR"`。脚本会校验原版摘要，在同一浏览器和同一子路径下先回退、再升级，并逐次比对主脚本。
 

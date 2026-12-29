@@ -51,9 +51,13 @@ assert.equal(calls.length, 0)
 const result = await run()
 assert.equal(result.name, '合集')
 assert.equal(result.torrent, ready.torrent)
+assert.equal(result.ambiguousFiles, undefined) // 旧版插件未提供时，预览仍会核对原始种子。
 respond = () => ok({state: 'clear'})
 await check()
 assert.deepEqual(calls.splice(0), [{source}, {check: v1}])
+const conflicts = [{name: '01.mkv', length: 100}]
+respond = () => ok({...ready, ambiguousFiles: conflicts})
+assert.deepEqual((await run()).ambiguousFiles, conflicts)
 respond = () => ok({state: 'pending'})
 await assert.rejects(check(), /重新预览/)
 
@@ -67,6 +71,8 @@ for (const invalid of [
     null, {}, {state: 'clear'}, {...ready, size: 0}, {...ready, files: 1.5}, {...ready, v2: null},
     {...ready, hash: 'all'}, {...ready, torrent: null}, {...ready, torrent: btoa('<html>')},
     {...ready, torrent: 'ZDE6!!!AAAAe'}, {...ready, torrent: 'ZA==ZQ=='},
+    ...[null, {}, [null], [{name: 'SPs/01.mkv', length: 100}], [{name: 'a', length: -1}],
+        [{name: 'a', length: 1.5}], [{name: 'a', length: '100'}]].map(ambiguousFiles => ({...ready, ambiguousFiles})),
 ]) {
     respond = () => ok(invalid)
     await assert.rejects(run(), /未能读取/)

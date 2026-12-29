@@ -393,6 +393,9 @@ function checkSession() {
 // 下载位置请求可能耗时。每次携带种子发送预览前，都要核对解析时的会话。
 const collectionApi = {
   downloadPath: api.downloadPath,
+  ambiguousFiles(torrent: string) {
+    return magnet.value?.torrent === torrent ? magnet.value.ambiguousFiles : undefined
+  },
   async previewCollection(payload: CollectionInfo) {
     checkSession()
     const items = await api.previewCollection(payload)

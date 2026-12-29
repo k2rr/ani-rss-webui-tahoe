@@ -1,10 +1,12 @@
 import type {Ani, CollectionInfo, Item} from './types'
 import {episodeRuleIssue, subjectAddress} from './subscription.ts'
+import {sourceKey, sourceName, torrentConflicts, type CollectionSource} from './collectionSources.ts'
 
 type Resolver = (ani: Ani) => Promise<{downloadPath: string}>
 interface CollectionReader {
     downloadPath: Resolver
     previewCollection(input: CollectionInfo): Promise<Item[]>
+    ambiguousFiles?(torrent: string): readonly CollectionSource[] | undefined
 }
 
 function checkInteger(n: number | undefined, min = 0) {
@@ -44,20 +46,18 @@ export async function collectionRequest(draft: CollectionInfo, resolve: Resolver
     return {...snapshot, torrent, ani: {...ani, customDownloadPathTemplate: collectionPath(downloadPath)}}
 }
 
-const basename = (path: string) => path.split(/[\\/]/).pop() ?? ''
-
 /** ItemsUtil.getSubgroup 先查完整路径的前缀，再查末级文件名。 */
 export function collectionSubgroup(items: Item[]) {
     for (const {title = ''} of items) {
         const pattern = /^\[(.+?)]/
-        const group = pattern.exec(title) ?? pattern.exec(basename(title))
+        const group = pattern.exec(title) ?? pattern.exec(sourceName(title))
         if (group) return group[1]
     }
     return ''
 }
 
 /** 4.1.7 先添加任务，再用文件名末段和长度匹配 qBittorrent 的文件。不能把冲突留到添加之后。 */
-export function collectionIssue(items: Item[]) {
+export function collectionIssue(items: Item[], conflicts: ReadonlySet<string> = new Set()) {
     if (!items.length) return '没有匹配的文件'
     const targets = new Set<string>()
     const sources = new Set<string>()
@@ -65,13 +65,18 @@ export function collectionIssue(items: Item[]) {
         if (!item.title?.trim() || !item.reName?.trim() || item.reName.includes('${')) {
             return '有文件缺少原名或目标名未解析，请检查重命名模板。'
         }
+        const name = sourceName(item.title)
+        if (!name || item.length == null || !Number.isSafeInteger(item.length) || item.length < 0) {
+            return '无法核对预览文件的名称和大小，已停止提交。'
+        }
+        const key = sourceKey(name, item.length)
+        if (conflicts.has(key) || sources.has(key)) {
+            return '「' + name + '」与另一文件同名且大小相同。即使排除了其他目录，ANI-RSS 仍可能选错。请排除整组文件或换用其他合集。'
+        }
+        sources.add(key)
         const target = item.reName.normalize()
         if (targets.has(target)) return '多个文件将重命名为「' + target + '」。请调整匹配条件或命名模板。'
         targets.add(target)
-        const name = basename(item.title)
-        const key = JSON.stringify([name, item.length])
-        if (sources.has(key)) return '多个同名文件无法按大小区分「' + name + '」。请按目录筛选后再预览。'
-        sources.add(key)
     }
     return ''
 }
@@ -94,8 +99,12 @@ export async function reviewCollection(api: CollectionReader, draft: CollectionI
     if (!Array.isArray(items) || items.some(it => !it || typeof it !== 'object' || Array.isArray(it))) {
         throw new Error('服务器未返回有效的文件列表')
     }
+    if (!active()) throw new Error('已停止预览')
+    // 输入文件与磁力共用同一份核对逻辑。额外合并 qB 规范化文件名后产生的冲突。
+    const conflicts = torrentConflicts(payload.torrent)
+    for (const {name, length} of api.ambiguousFiles?.(payload.torrent) ?? []) conflicts.add(sourceKey(name, length))
     return {
-        key, payload, items, issue: collectionIssue(items),
+        key, payload, items, issue: collectionIssue(items, conflicts),
         episodes: new Set(items.map(it => it.episode).filter(Number.isFinite)).size,
         files: JSON.stringify(items.map(it => [it.title, it.length, it.episode, it.reName])),
     }

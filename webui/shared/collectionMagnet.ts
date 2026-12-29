@@ -1,5 +1,6 @@
 import {ApiError, getToken, http} from './http.ts'
 import {parseMagnet} from './magnet.ts'
+import {sourceName, type CollectionSource} from './collectionSources.ts'
 
 const endpoint = 'api/collection-magnet/metadata'
 const messages = {
@@ -35,6 +36,7 @@ export interface ResolvedMagnet {
     name: string
     files: number
     size: number
+    ambiguousFiles?: CollectionSource[]
 }
 
 function validTorrent(data: string) {
@@ -124,6 +126,9 @@ export async function resolveCollectionMagnet(input: string, parent: AbortSignal
                 typeof result.hash !== 'string' || !/^[a-f0-9]{40}$/.test(result.hash) ||
                 typeof result.v1 !== 'string' || !/^(?:[a-f0-9]{40})?$/.test(result.v1) ||
                 typeof result.v2 !== 'string' || !/^(?:[a-f0-9]{64})?$/.test(result.v2) ||
+                (result.ambiguousFiles !== undefined && (!Array.isArray(result.ambiguousFiles) ||
+                    result.ambiguousFiles.some(file => !file || typeof file.name !== 'string' || !file.name ||
+                        file.name !== sourceName(file.name) || !Number.isSafeInteger(file.length) || file.length < 0))) ||
                 !validTorrent(result.torrent)) {
                 throw new Error(messages.metadata)
             }
