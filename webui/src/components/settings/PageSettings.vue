@@ -85,6 +85,18 @@ const toggles = [
     <p v-if="fixed" class="display-hint" role="status">
       当前主题固定为{{ dark ? '深色' : '浅色' }}。换成支持明暗切换的主题后应用所选外观。
     </p>
+    <div v-if="apple" class="display-line" data-pref-target="liquidGlass">
+      <label :for="uid + '-glass'">
+        动态玻璃
+        <small :id="uid + '-glass-help'" class="glass-description">
+          <span class="glass-solid">系统要求降低透明度或增强对比度，已使用实色背景。</span>
+          <span class="glass-still">系统已开启减少动态效果，保留静态玻璃质感。</span>
+          <span class="glass-regular">导航和菜单的光影随指针与触摸变化。</span>
+        </small>
+      </label>
+      <v-switch :id="uid + '-glass'" v-model="prefs.liquidGlass" aria-label="动态玻璃"
+                role="switch" :aria-describedby="uid + '-glass-help'" color="primary" density="compact" hide-details/>
+    </div>
     <div class="display-line" data-pref-target="accent">
       <label :for="uid + '-accent'">
         主题色
@@ -178,6 +190,10 @@ const toggles = [
     gap: 8px 16px;
 }
 .display-line:has(.display-modes) { flex-wrap: wrap; }
+.glass-solid, .glass-still,
+html[data-tahoe-motion="reduced"] .glass-regular { display: none; }
+html[data-tahoe-glass="solid"] .glass-solid,
+html[data-tahoe-glass="on"][data-tahoe-motion="reduced"] .glass-still { display: inline; }
 .display-line + :is(.display-line, .display-select) { border-top: 1px solid var(--apl-separator, #8884); }
 .display-line > label { flex: 1; min-width: 0; cursor: pointer; }
 .display-line > .v-switch { flex: none; }

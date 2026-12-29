@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {computed, ref, watch} from 'vue'
+import {useDisplay} from 'vuetify'
 import {restart} from '@shared/api'
 import {ApiError} from '@shared/http'
 import {useAuthStore} from '@/stores/auth'
@@ -10,6 +11,9 @@ import {needRestart, pluginsRestarted} from '@/composables/pluginChanges'
 import {resetWebuiRoute, runAndWaitForRestart} from '@/composables/serviceRestart'
 import PluginDialog from '@/components/settings/PluginDialog.vue'
 import SymbolIcon from './Symbol.vue'
+import GlassLayer from './glass/GlassLayer.vue'
+import {useGlass} from './glass/state'
+import {useMenuFlow} from './glass/menuFlow'
 
 withDefaults(defineProps<{location?: 'top start' | 'top end' | 'bottom end'}>(), {location: 'bottom end'})
 const {prefs, logout} = useShell()
@@ -19,6 +23,9 @@ const modes = {system: '跟随系统', light: '浅色', dark: '深色'}
 const icons = {system: 'system', light: 'sun', dark: 'moon'}
 const open = ref(false)
 const menu = ref<{activatorEl?: HTMLElement}>()
+const {enabled, animated, solid} = useGlass()
+const flow = useMenuFlow(animated, () => menu.value?.activatorEl)
+const {width} = useDisplay()
 const panel = ref<HTMLElement>()
 const dialog = ref(false)
 const busy = ref(false)
@@ -42,12 +49,30 @@ function openFromKey(e: KeyboardEvent) {
 function items() {
   return Array.from(panel.value?.querySelectorAll<HTMLButtonElement>('button:enabled') ?? [])
 }
-watch([open, panel], ([shown, el]) => {
+// 手机页头和侧栏是两个独立入口。断点切换可能只隐藏旧头像，传送到 body 的菜单仍在。
+watch(() => width.value <= 760, () => {
+  if (!open.value) return
+  const focused = panel.value?.contains(document.activeElement)
+  open.value = false
+  if (focused) requestAnimationFrame(() => {
+    if (document.activeElement !== document.body) return
+    const next = Array.from(document.querySelectorAll<HTMLButtonElement>('.account-button')).find(b => b.offsetWidth)
+    next?.focus({preventScroll: true})
+  })
+}, {flush: 'sync'})
+watch([open, panel], ([shown, el], _, cleanup) => {
   if (!shown || !el) return
   el.scrollTop = 0
   const first = entry === 'panel' ? el : items().at(entry === 'last' ? -1 : 0)
   first?.focus({preventScroll: true})
-  if (entry === 'last') el.scrollTop = el.scrollHeight
+  if (entry === 'last') {
+    el.scrollTop = el.scrollHeight
+    // 短屏上的 max-height 由浮层定位后补上，此时最后一行才可能被裁切。
+    const frame = requestAnimationFrame(() => {
+      if (document.activeElement === first) el.scrollTop = el.scrollHeight
+    })
+    cleanup(() => cancelAnimationFrame(frame))
+  }
 }, {flush: 'post'})
 
 function navigate(e: KeyboardEvent) {
@@ -69,6 +94,11 @@ function point(e: PointerEvent) {
 function closeMenu() {
   open.value = false
   menu.value?.activatorEl?.focus({preventScroll: true})
+}
+// 触屏 WebKit 上，只有 document 的 click-outside 监听时，点遮罩不会合成 click。
+// 在浮层本身接收点击，抬手后才收起，避免触发下面的操作。
+function dismissScrim(e: MouseEvent) {
+  if (open.value && e.target instanceof Element && e.target.classList.contains('v-overlay__scrim')) closeMenu()
 }
 function selectMode(key: keyof typeof modes) {
   if (!open.value) return
@@ -114,7 +144,8 @@ async function confirmRestart() {
 <template>
   <v-menu ref="menu" v-model="open" :location="location" :offset="7" :capture-focus="false"
           scrim="rgba(0, 0, 0, 0)" class="apl-account-overlay" @click:outside="closeMenu"
-          transition="apl-account" content-class="apl-account-surface"
+          :transition="enabled ? flow : 'apl-account'" content-class="apl-account-surface"
+          @click="dismissScrim"
           :content-props="{'data-placement': location}">
     <template #activator="{props}">
       <button type="button" v-bind="props" class="account-button" :class="{docked: location.startsWith('top')}"
@@ -126,6 +157,10 @@ async function confirmRestart() {
         </span>
       </button>
     </template>
+    <GlassLayer v-if="enabled && !solid" kind="menu" :radius="18" class="account-lens"/>
+    <svg v-if="animated" class="account-bridge" aria-hidden="true" focusable="false">
+      <g><path stroke="none"/><path fill="none"/></g>
+    </svg>
     <div ref="panel" class="apl-account-menu" role="menu" aria-label="外观与账户" tabindex="-1" :inert="!open"
          @keydown="navigate" @pointermove="point" @pointerleave="point" @click.stop>
       <div role="group" aria-label="外观">
@@ -225,6 +260,9 @@ html[data-ani-mode="dark"] .portrait { background: linear-gradient(160deg, #9eaf
   --menu-indent: 25px;
   width: min(max(198px, 11rem), calc(100vw - 32px));
   min-height: 0;
+  /* 与浮层的上下 12px 边距一致。首次定位就按可用高度测量，避免反复挤压和翻转。 */
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   overflow: auto;
   overscroll-behavior: contain;
   scroll-padding-block: 5px;
@@ -244,6 +282,43 @@ html[data-ani-mode="dark"] .apl-account-menu {
   --menu-edge: rgb(0 0 0 / 50%);
   --menu-rim: rgb(255 255 255 / 15%);
   --menu-shadow: 0 2px 6px rgb(0 0 0 / 18%), 0 12px 36px -5px rgb(0 0 0 / 42%);
+}
+.account-bridge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  display: none;
+  fill: rgb(242 246 252 / 90%);
+  stroke: rgb(124 148 179 / 60%);
+  stroke-width: .8px;
+}
+html[data-ani-mode="dark"] .account-bridge {
+  fill: rgb(60 63 72 / 92%);
+  stroke: rgb(225 235 255 / 33%);
+}
+[data-flowing] .account-bridge { display: block; }
+html[data-tahoe-glass] .apl-account-menu {
+  position: relative;
+  background: transparent;
+  border-radius: inherit;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-tahoe-glass="solid"] .apl-account-menu {
+  background: var(--apl-surface);
+  border: 1px solid var(--apl-separator);
+}
+html[data-tahoe-glass] .account-row { border-radius: 13px; }
+html[data-tahoe-motion="reduced"] .account-mark,
+html[data-tahoe-motion="reduced"] .account-button:active .account-mark,
+html[data-tahoe-motion="reduced"] .mode-mark {
+  animation: none;
+  transform: none;
+  transition: none;
 }
 /* 部分 WebKit 能解析 blur 却透出底层字形。该路径使用不透明的浅层渐变。 */
 @supports (backdrop-filter: blur(1px)) and (not (-webkit-backdrop-filter: blur(1px))) {
@@ -319,6 +394,17 @@ html[data-ani-mode="dark"] .apl-account-menu {
 /* 第一次在菜单外点按只用来收起，不同时打开下方的海报、链接或设置开关。 */
 .apl-account-overlay > .v-overlay__scrim { position: fixed; }
 .apl-account-overlay:not(.v-overlay--active) > .v-overlay__scrim { pointer-events: none; }
+/* 玻璃与滚动面板互为同级，键盘滚到末项时背景仍铺满可视范围。 */
+html[data-tahoe-glass] .apl-account-overlay > .apl-account-surface {
+  isolation: isolate;
+  border-radius: 18px;
+  box-shadow: 0 2px 6px rgb(22 27 40 / 9%), 0 14px 34px -6px rgb(22 27 40 / 22%);
+}
+html[data-tahoe-glass][data-ani-mode="dark"] .apl-account-overlay > .apl-account-surface {
+  box-shadow: 0 2px 6px rgb(0 0 0 / 22%), 0 14px 36px -4px rgb(0 0 0 / 46%);
+}
+.apl-account-surface[data-flowing] { transform-origin: 0 0 !important; }
+.apl-account-surface[data-flowing] > .account-lens { border-radius: inherit !important; }
 /* 通用的极短过渡仍会让 WebKit 在重定位时读到上一帧坐标。位置从不参与过渡。 */
 @media (prefers-reduced-motion: reduce) {
   .apl-account-surface { transition-property: none; }

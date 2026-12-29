@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import GlassLayer from './glass/GlassLayer.vue'
 import LibraryLoadFailure from './LibraryLoadFailure.vue'
 import Segments from './Segments.vue'
 import {computed, onActivated, onDeactivated, ref} from 'vue'
@@ -78,7 +79,7 @@ onDeactivated(() => {
         <h1>总览</h1>
         <span class="date">{{ dateLabel }}</span>
       </div>
-      <div class="tools">
+      <div class="tools lg-tools">
         <LibraryMenu v-slot="{trigger}" :actions="refreshOptions">
           <button type="button" v-bind="trigger" class="apl-icon-btn" aria-label="刷新选项" title="刷新选项"
                   :disabled="ani.loading || ani.rssBusy" :aria-busy="ani.loading || ani.rssBusy">
@@ -90,6 +91,7 @@ onDeactivated(() => {
           <SymbolIcon name="plus" :size="22"/>
         </button>
         <div class="mobile-account"><AccountMenu/></div>
+        <GlassLayer kind="bar" :radius="999"/>
       </div>
     </header>
 

@@ -11,6 +11,7 @@ export interface MenuAction {
 </script>
 
 <script setup lang="ts">
+import GlassLayer from './glass/GlassLayer.vue'
 import {computed, ref, watch} from 'vue'
 import SymbolIcon from './Symbol.vue'
 
@@ -35,7 +36,7 @@ watch(() => target, () => { if (open.value) close() })
 
 <template>
   <v-menu ref="menu" v-model="open" location="bottom end" :offset="6" :max-height="540"
-          :max-width="320" transition="apl-library-menu">
+          :max-width="320" content-class="lg-popover" transition="apl-library-menu">
     <template #activator="{props}"><slot :trigger="props"/></template>
     <v-list class="library-menu" role="menu" density="compact"
             :aria-label="menu?.activatorEl?.getAttribute('aria-label') || '可用操作'">
@@ -48,6 +49,7 @@ watch(() => target, () => { if (open.value) close() })
         </v-list-item>
       </template>
     </v-list>
+    <GlassLayer kind="menu" :radius="18"/>
   </v-menu>
 </template>
 

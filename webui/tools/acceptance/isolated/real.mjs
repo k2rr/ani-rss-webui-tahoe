@@ -137,6 +137,24 @@ try {
   note('Sign in + return to settings + storage OK')
   await snap('security')
   if (cmd === 'initial') {
+    const glass = page.getByRole('switch', { name: '动态玻璃', exact: true })
+    const saved = () => requests.filter(([, path]) => path === 'setConfig').length
+    const writesBefore = saved()
+    await route('settings/basic')
+    await glass.waitFor({ state: 'attached' })
+    assert.equal(await glass.isChecked(), false)
+    assert.equal(await page.locator('.lg-layer').count(), 0)
+    await glass.press('Space')
+    await page.waitForSelector('html[data-tahoe-glass="on"] .rail .lg-layer')
+    assert.equal(await b('保存全部服务器设置').isDisabled(), true)
+    await snap('glass')
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await assertLoaded()
+    await page.waitForSelector('html[data-tahoe-glass="on"] .rail .lg-layer')
+    await glass.waitFor({ state: 'attached' })
+    assert.equal(await glass.isChecked(), true)
+    assert.equal(saved(), writesBefore)
+    note('Glass enabled locally, kept across reload without writing config')
     for (const r of [
       'dashboard',
       'subscriptions',
@@ -186,6 +204,8 @@ try {
     await click(avatar)
     const menu = page.getByRole('menu', { name: '外观与账户' })
     await menu.waitFor()
+    await page.locator('.apl-account-surface > [data-glass="menu"]').waitFor()
+    await snap('glass-account')
     assert.equal(await menu.locator('[role="menuitemradio"][aria-checked="true"] .tick').count(), 1)
     assert.equal(await menu.locator('.account-row:focus').count(), 0)
     const reboot = menu.getByRole('menuitem', { name: '重启服务', exact: true })
@@ -199,6 +219,15 @@ try {
     assert(await avatar.evaluate((el) => el === document.activeElement))
     note('Account checkmark, pointer selection and cancelled restart returned to avatar')
     assert.ok(!requests.some((row) => ['plugins/delete', 'service/stop', 'service/restart'].includes(row[1])))
+    await route('settings/basic')
+    await glass.press('Space')
+    await page.waitForFunction(() => !document.querySelector(
+      'html[data-tahoe-glass], .lg-layer, .lg-projection, filter[id^="tahoe-lens-"]',
+    ))
+    assert.equal(await glass.isChecked(), false)
+    assert.equal(await b('保存全部服务器设置').isDisabled(), true)
+    assert.equal(saved(), writesBefore)
+    note('Glass disabled and effects removed without writing config')
     await logout()
     assert.equal(await email.inputValue(), username)
     note('Uninstall and service dialogs cancelled, logout OK')

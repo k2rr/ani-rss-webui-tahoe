@@ -43,6 +43,7 @@ const keywords: Record<string, string> = {
 const extras: Record<string, [string, string, string?][]> = {
   页面设置: [
     ['mode', '外观', '明暗 模式 浅色 深色 跟随系统'],
+    ['liquidGlass', '动态玻璃', 'Liquid Glass liquid-glass 液态玻璃 折射 透明度 动效 高光'],
     ['theme', '主题', '皮肤 壁纸 模糊 白纱'],
     ['accent', '主题色', '强调色'],
     ['showScore', '显示评分'], ['showWeek', '按星期分组'], ['showLastDownloadTime', '显示更新时间'],

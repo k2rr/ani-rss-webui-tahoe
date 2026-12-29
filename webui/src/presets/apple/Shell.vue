@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {useGlass} from './glass/state'
+import GlassLayer from './glass/GlassLayer.vue'
 import {computed, nextTick, onMounted, provide, onUnmounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useDisplay} from 'vuetify'
@@ -16,6 +18,12 @@ import SymbolIcon from './Symbol.vue'
 
 const demo = __DEMO__
 const s = useShell()
+const {enabled: glass, solid, spotlight} = useGlass()
+const backdropCover = computed(() => {
+  if (!glass.value || solid.value || phone.value || compact.value) return
+  if (s.route.name === 'subscriptions') return s.ani.filtered[0]?.cover
+  if (s.route.name === 'dashboard') return spotlight.value
+})
 const rssProgress = computed(() => {
   const {total, completed} = s.ani.rss
   return total ? completed / total : 0
@@ -131,6 +139,12 @@ onUnmounted(() => {
   <div ref="shell" class="apl-shell" :class="{compact: compact && !phone, resizing}"
        :style="{'--apl-content-width': (s.prefs.maxContentWidth || 1440) + 'px'}">
     <aside v-if="!phone" class="rail" aria-label="侧栏">
+      <div v-if="glass && !solid" class="rail-scenery" aria-hidden="true">
+        <Transition name="rail-tint">
+          <CoverImage v-if="backdropCover" :key="backdropCover" :src="backdropCover" alt="" draggable="false"/>
+        </Transition>
+      </div>
+      <GlassLayer kind="rail" :radius="26"/>
       <header class="brand">
         <router-link v-if="!compact" class="wordmark" to="/dashboard" aria-label="ANI-RSS 总览">
           <AppMark :size="31"/>ANI-RSS
@@ -246,6 +260,7 @@ onUnmounted(() => {
           <span>{{ n.label }}</span>
         </template>
       </router-link>
+      <GlassLayer kind="dock" :radius="999"/>
     </nav>
   </div>
 </template>

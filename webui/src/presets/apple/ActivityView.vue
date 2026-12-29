@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import GlassLayer from './glass/GlassLayer.vue'
 import Segments from './Segments.vue'
 import {computed, nextTick, onDeactivated, onMounted, ref, watch} from 'vue'
 import {logTime, logTimeFull} from '@shared/logs'
@@ -143,7 +144,7 @@ onMounted(() => {
           <SymbolIcon name="close" :size="12"/>
         </button>
       </div>
-      <div class="actions">
+      <div class="actions lg-tools">
         <button class="apl-icon-btn" type="button" title="立刻刷新" :aria-label="refreshing ? '正在刷新日志' : '立刻刷新'"
                 :aria-disabled="refreshing || logs.clearing" :aria-busy="refreshing" @click="emit('refresh')">
           <SymbolIcon name="refresh" :size="18" :class="{spinning: refreshing}"/>
@@ -153,6 +154,7 @@ onMounted(() => {
         </button>
         <button class="apl-icon-btn clear" type="button" title="清空日志" aria-label="清空日志"
                 :disabled="logs.clearing" @click="emit('action', 'clear')"><SymbolIcon name="trash" :size="18"/></button>
+        <GlassLayer kind="bar" :radius="999"/>
       </div>
     </header>
 
@@ -162,7 +164,7 @@ onMounted(() => {
         <button v-for="level in levels" :key="level" type="button" :aria-pressed="logs.level.includes(level)"
                 @click="toggle(logs.level, level)">{{ level }}</button>
       </Segments>
-      <v-menu v-model="sourceOpen" location="bottom start" :close-on-content-click="false"
+      <v-menu v-model="sourceOpen" content-class="lg-popover" location="bottom start" :close-on-content-click="false"
               :max-width="360" :max-height="420">
         <template #activator="{props}">
           <button class="sources" type="button" v-bind="props" :disabled="!sources.length"
@@ -182,6 +184,7 @@ onMounted(() => {
             <template #append><SymbolIcon v-if="logs.loggerNames.includes(name)" name="check" :size="16"/></template>
           </v-list-item>
         </v-list>
+        <GlassLayer kind="menu" :radius="18"/>
       </v-menu>
       <div class="summary">
         <span v-if="logs.loaded" role="status">{{ logs.filtered.length }} 条</span>

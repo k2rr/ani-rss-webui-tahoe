@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import GlassLayer from './glass/GlassLayer.vue'
 import {computed, defineAsyncComponent, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useDisplay} from 'vuetify'
@@ -187,7 +188,7 @@ defineExpose({showTarget})
         <h1 v-if="!compact || indexOnly">设置</h1>
         <h1 v-else-if="!canJump">{{ current?.label }}</h1>
         <component :is="compact ? 'h1' : 'div'" v-if="canJump">
-          <v-menu location="bottom start" max-height="min(70dvh, 460px)">
+          <v-menu location="bottom start" content-class="lg-popover" max-height="min(70dvh, 460px)">
             <template #activator="{props: menuProps}">
               <button v-bind="menuProps" class="apl-pref-jump" type="button" :aria-label="current?.label + '，跳转到分组'">
                 {{ current?.label }}<AppleSymbol name="chevron-down" size="15"/>
@@ -196,6 +197,7 @@ defineExpose({showTarget})
             <v-list class="apl-pref-jump-menu" aria-label="设置分组">
               <v-list-item v-for="s in sections[tab]" :key="s.title" :title="titleFor(s)" @click="showTarget(tab, s.title)"/>
             </v-list>
+            <GlassLayer kind="menu" :radius="18"/>
           </v-menu>
         </component>
       </div>
@@ -216,6 +218,7 @@ defineExpose({showTarget})
           <template v-else>{{ compact ? '保存' : '保存全部' }}</template>
         </button>
       </div>
+      <GlassLayer kind="bar" :radius="22" class="lg-prefs-head"/>
     </header>
 
     <div class="apl-pref-layout">

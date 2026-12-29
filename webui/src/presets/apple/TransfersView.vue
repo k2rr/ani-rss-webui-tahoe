@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import GlassLayer from './glass/GlassLayer.vue'
 import Segments from './Segments.vue'
 import {computed, nextTick, onScopeDispose, ref, watch} from 'vue'
 import {useRoute} from 'vue-router'
@@ -105,9 +106,10 @@ async function jump(n: number) {
           <SymbolIcon name="close" :size="12"/>
         </button>
       </div>
-      <button type="button" class="apl-icon-btn" title="刷新" :aria-label="refreshing ? '正在刷新下载任务' : '刷新'" :aria-disabled="refreshing"
+      <button type="button" class="apl-icon-btn lg-tools" title="刷新" :aria-label="refreshing ? '正在刷新下载任务' : '刷新'" :aria-disabled="refreshing"
               :aria-busy="refreshing" @click="$emit('refresh')">
         <SymbolIcon name="refresh" :size="19" :class="{spinning: refreshing}"/>
+        <GlassLayer kind="bar" :radius="999"/>
       </button>
     </header>
 

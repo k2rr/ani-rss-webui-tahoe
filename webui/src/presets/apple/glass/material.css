@@ -1,0 +1,177 @@
+/* 材质只落在悬浮控制面。选中片、文字和控件不重复采样背景。 */
+html[data-tahoe-glass="on"] {
+    --lg-shadow: 0 .5px 1px #19294021, 0 3px 11px -3px #132e571a;
+    --lg-float: 0 0 0 .5px #233c5c1a, 0 3px 9px -3px #203e631a, 0 12px 28px -8px #18385b30;
+    --lg-rail-tint: rgb(247 249 252 / 68%);
+    --lg-horizon: linear-gradient(165deg, #eaf3fe, #e7edf6 52%, #f1f4f9);
+}
+html[data-tahoe-glass="on"][data-ani-mode="dark"] {
+    --lg-shadow: 0 0 0 .5px #ffffff1f, 0 3px 12px -3px #0006;
+    --lg-float: 0 0 0 .5px #ffffff21, 0 4px 12px -2px #0004, 0 14px 32px -8px #0007;
+    --lg-rail-tint: rgb(32 35 42 / 72%);
+    --lg-horizon: linear-gradient(155deg, #394755, #292e36 48%, #222429);
+}
+html[data-tahoe-glass] .apl-shell :is(.rail, .tab-bar, .lg-media) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+html[data-tahoe-glass="on"] .apl-shell :is(.rail, .tab-bar) {
+    background: transparent;
+    box-shadow: var(--lg-float);
+}
+html[data-tahoe-glass="on"] .apl-shell .rail { border-radius: 26px; }
+html[data-tahoe-glass="on"] .apl-shell .tab-bar { border-radius: 999px; }
+.rail-scenery {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--lg-horizon);
+}
+.rail-scenery img {
+    position: absolute;
+    inset: -12%;
+    width: 124%;
+    height: 124%;
+    object-fit: cover;
+    opacity: .34;
+    filter: blur(42px) saturate(.95);
+    mask-image: linear-gradient(155deg, transparent 7%, black 38%, #0007 68%, transparent 96%);
+}
+html[data-tahoe-motion="full"] .rail-scenery :is(.rail-tint-enter-active, .rail-tint-leave-active) {
+    transition: opacity .4s var(--apl-ease);
+}
+.rail-scenery :is(.rail-tint-enter-from, .rail-tint-leave-to) { opacity: 0; }
+
+/* 每个工具组共享一个边缘。小屏继续使用原来的 44px 点击区。 */
+html[data-tahoe-glass="on"] .apl-shell :is(.lg-tools, .lg-media) {
+    position: relative;
+    isolation: isolate;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: var(--lg-shadow);
+}
+html[data-tahoe-glass="on"] .apl-shell div.lg-tools {
+    padding: 3px;
+    gap: 3px;
+}
+html[data-tahoe-glass="on"] .apl-shell .lg-tools .apl-icon-btn:not(:hover, [aria-expanded="true"]) {
+    background: transparent;
+}
+html[data-tahoe-glass="on"] .apl-shell .lg-tools .text-action {
+    padding-inline: 11px;
+    border-radius: 999px;
+}
+html[data-tahoe-glass="on"] .apl-shell :is(.lg-batch, .filters.pinned) .text-action {
+    color: var(--apl-lens-ink);
+}
+html[data-tahoe-glass="on"] .apl-shell .lg-tools :is(.text-action:hover, [aria-expanded="true"]) {
+    text-decoration: none;
+    background: var(--apl-fill);
+}
+html[data-tahoe-glass="on"] .apl-shell .lg-tools .apl-primary {
+    box-shadow: inset 0 .75px 1px #fff4, 0 1px 3px #00397c2b;
+}
+html[data-tahoe-glass="on"] .apl-shell .lg-media { box-shadow: 0 2px 9px #070c1f38; }
+/* 查看剧集下方是暗化的海报渐变，投影也要同步压低亮度，避免一圈亮边。 */
+html[data-tahoe-glass="on"] .spotlight .actions .lg-media .lg-projection { opacity: .36; }
+html[data-tahoe-glass="on"] .apl-shell .lg-media:focus-visible {
+    box-shadow: 0 0 0 2px #101116, 0 0 0 5px white;
+}
+html[data-tahoe-glass="on"] .apl-shell .lg-media:is(:hover, [aria-expanded="true"]) > .lg-layer {
+    --lg-tint: rgb(7 12 23 / 62%);
+}
+html[data-tahoe-glass="on"] .apl-shell .lg-batch {
+    isolation: isolate;
+    background: transparent;
+    border-radius: 18px;
+    box-shadow: var(--lg-float);
+}
+html[data-tahoe-glass="on"] .apl-prefs .apl-pref-head {
+    isolation: isolate;
+    top: 6px;
+    border-radius: 22px;
+    padding-inline: 16px 9px;
+    box-shadow: var(--lg-shadow);
+}
+html[data-tahoe-glass="on"] .apl-prefs .apl-pref-head::before { content: none; }
+@media (max-width: 960px) {
+    html[data-tahoe-glass="on"] .apl-prefs .apl-pref-head {
+        margin-inline: -9px;
+        padding-inline: 12px;
+    }
+    html[data-tahoe-glass="on"] .apl-prefs.is-detail .apl-pref-head {
+        margin-top: calc(-10px - env(safe-area-inset-top, 0px));
+    }
+}
+html[data-tahoe-glass="on"] .v-menu > .lg-popover.v-overlay__content {
+    isolation: isolate;
+    border-radius: 18px;
+    box-shadow: var(--lg-float);
+}
+html[data-tahoe-glass="on"] .v-menu > .lg-popover.v-overlay__content > .v-list {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    border-radius: inherit;
+}
+html[data-tahoe-glass="on"] .v-menu > .lg-popover.v-overlay__content .v-list .v-list-item {
+    border-radius: 12px;
+}
+html[data-tahoe-motion="full"] .v-menu > .lg-popover.apl-library-menu-enter-active {
+    transition: opacity 130ms ease-out, transform 260ms cubic-bezier(.19, 1.13, .33, 1);
+}
+html[data-tahoe-motion="full"] .v-menu > .lg-popover.apl-library-menu-enter-from,
+html[data-tahoe-motion="full"] .v-menu > .lg-popover.apl-library-menu-leave-to {
+    transform: scale(.95, .91);
+}
+html[data-tahoe-motion="reduced"] .v-menu > .lg-popover {
+    transition: none;
+}
+
+/* 减少透明度/增强对比度时连原版的模糊也一并撤销。 */
+html[data-tahoe-glass="solid"] .apl-shell :is(.rail, .tab-bar) {
+    background: var(--apl-grouped);
+    outline: 1px solid var(--apl-separator);
+}
+html[data-tahoe-glass="solid"] .apl-shell .lg-media {
+    background: #28282b;
+    outline: 1px solid #fff8;
+}
+html[data-tahoe-glass="solid"] .apl-prefs .apl-pref-head::before {
+    background: var(--pref-background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+/* 开关沿用原生输入的焦点与命中区，滑块按下后沿轨道方向略微延展。 */
+html[data-tahoe-glass="on"] .v-switch.v-switch--inset .v-switch__thumb {
+    background: linear-gradient(165deg, #fff 20%, #f2f4f8 93%);
+    box-shadow: inset 0 0 0 .8px #fffe, inset 0 -1px 1px #3045631f, 0 1px 4px #17294542 !important;
+}
+html[data-tahoe-motion="full"] .v-switch.v-switch--inset .v-switch__thumb {
+    transform-origin: 12% center;
+    transition: transform 290ms cubic-bezier(.2, 1.5, .27, 1);
+}
+html[data-tahoe-motion="full"] .v-switch.v-switch--inset .v-selection-control--dirty .v-switch__thumb {
+    transform-origin: 88% center;
+}
+html[data-tahoe-motion="full"] .v-switch.v-switch--inset .v-selection-control__wrapper:has(input:enabled):active .v-switch__thumb {
+    transform: scale(1.25, .96);
+    transition-duration: 110ms;
+}
+html[data-tahoe-motion="full"] .v-switch.v-switch--inset .v-selection-control__input {
+    transition: transform 320ms cubic-bezier(.21, 1.25, .28, 1);
+}
+html[data-tahoe-motion="full"] .apl-shell .lg-media:active,
+html[data-tahoe-motion="full"] .apl-shell .lg-tools:is(button):active {
+    transform: none;
+}
+@media (max-height: 480px) {
+    html[data-tahoe-glass="on"] .apl-shell .lg-batch {
+        position: relative;
+        top: auto;
+    }
+}

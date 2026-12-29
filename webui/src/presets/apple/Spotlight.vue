@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import {computed, ref, watch} from 'vue'
+import GlassLayer from './glass/GlassLayer.vue'
+import {useGlass} from './glass/state'
+import {computed, onScopeDispose, ref, watch} from 'vue'
 import type {Ani} from '@shared/types'
 import {splitHeading} from './headings'
 import CoverImage from './CoverImage.vue'
@@ -14,7 +16,10 @@ const index = computed(() => Math.max(0, items.findIndex(a => a.id === activeId.
 const direction = ref(1)
 const drag = ref(0)
 const item = computed(() => items[index.value] ?? items[0])
-const cover = computed(() => item.value.cover)
+const cover = computed(() => item.value?.cover)
+const {spotlight} = useGlass()
+watch(cover, value => spotlight.value = value, {immediate: true})
+onScopeDispose(() => { spotlight.value = undefined })
 const title = computed(() => item.value.title?.trim() || item.value.jpTitle || '未命名订阅')
 const heading = computed(() => splitHeading(title.value))
 const actions = () => {
@@ -115,19 +120,19 @@ function finish(event: TouchEvent) {
           <SymbolIcon name="play" :size="17"/>查看剧集
         </button>
         <LibraryMenu v-slot="{trigger}" :actions="actions" :target="item.id">
-          <button type="button" v-bind="trigger" class="glass" aria-label="番剧选项" title="番剧选项">
-            <SymbolIcon name="ellipsis" :size="22"/>
+          <button type="button" v-bind="trigger" class="glass lg-media" aria-label="番剧选项" title="番剧选项">
+            <SymbolIcon name="ellipsis" :size="22"/><GlassLayer kind="media" :radius="999"/>
           </button>
         </LibraryMenu>
       </div>
     </div>
     <div v-if="items.length > 1" class="pager">
       <span aria-live="off">{{ index + 1 }} / {{ items.length }}</span>
-      <button type="button" class="glass" aria-label="上一部" @click="step(-1)">
-        <SymbolIcon name="chevron-left" :size="17"/>
+      <button type="button" class="glass lg-media" aria-label="上一部" @click="step(-1)">
+        <SymbolIcon name="chevron-left" :size="17"/><GlassLayer kind="media" :radius="999"/>
       </button>
-      <button type="button" class="glass" aria-label="下一部" @click="step(1)">
-        <SymbolIcon name="chevron-right" :size="17"/>
+      <button type="button" class="glass lg-media" aria-label="下一部" @click="step(1)">
+        <SymbolIcon name="chevron-right" :size="17"/><GlassLayer kind="media" :radius="999"/>
       </button>
     </div>
   </section>
@@ -271,7 +276,7 @@ h2.long { font-size: clamp(1.65rem, 2.9cqw, 2.5rem); line-height: 1.26; }
   font-weight: 600;
   text-shadow: 0 1px 4px #000a;
 }
-.pager span {
+.pager > span {
   padding: 4px 10px;
   margin-right: 4px;
   color: white;
@@ -319,7 +324,7 @@ button:active { transform: scale(.96); }
   .episodes, .glass { height: 44px; }
   .glass { width: 44px; }
   .pager { bottom: 24px; right: var(--inset); gap: 4px; }
-  .pager span { display: none; }
+  .pager > span { display: none; }
   .pager .glass { width: 44px; height: 44px; background-color: #ffffff25; }
   .placeholder { left: 50%; top: 27%; }
 }

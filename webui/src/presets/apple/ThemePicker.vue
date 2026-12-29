@@ -16,7 +16,7 @@ const remote = computed(() => THEME_MAP.get(draft.value)?.remote)
 const summary: Record<string, string> = {
   apple: '系统字体，轻透导航和分组列表',
   acg: '随机壁纸和半透明卡片',
-  'liquid-glass': '玻璃质感，按压反馈',
+  'liquid-glass': '渐变背景主题，动态玻璃可独立开关',
   vue: '松石绿强调色，柔和光晕',
   github: '细边框，紧凑的工具栏',
   material: '圆角控件和涟漪反馈',

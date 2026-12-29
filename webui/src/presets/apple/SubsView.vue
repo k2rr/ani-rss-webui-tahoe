@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import GlassLayer from './glass/GlassLayer.vue'
+import {useFloatingFilters} from './glass/floating'
 import LibraryLoadFailure from './LibraryLoadFailure.vue'
 import Segments from './Segments.vue'
 import {computed, inject, nextTick, ref, watch} from 'vue'
@@ -39,6 +41,10 @@ const batchBar = ref<HTMLElement>()
 const batchHeight = ref(0)
 const selectButton = ref<HTMLButtonElement>()
 const filters = ref<HTMLElement>()
+const {floating, pinned, height: filterHeight} = useFloatingFilters(filters, selectMode)
+watch(() => [ani.status, ani.season], () => {
+  if (pinned.value && filters.value?.isConnected) window.scrollTo({top: 0, behavior: 'instant'})
+})
 
 // 提示多行时为粘滞工具栏留出真实高度，翻页和键盘聚焦时首条订阅都不会躲在工具栏下。
 watch(batchBar, (bar, _, cleanup) => {
@@ -118,7 +124,7 @@ function onKey(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="apl-page library" :style="{'--batch-height': batchHeight + 'px'}" @keydown="onKey">
+  <div class="apl-page library" :style="{'--pinned-height': (batchHeight || filterHeight) + 'px'}" @keydown="onKey">
     <header class="apl-page-head">
       <h1>订阅</h1>
       <LibrarySearch v-if="!railSearch" class="search" @lookup="lookup"/>
@@ -130,7 +136,7 @@ function onKey(event: KeyboardEvent) {
           <SymbolIcon name="list" :size="18"/>
         </button>
       </Segments>
-      <div class="toolbar">
+      <div class="toolbar lg-tools">
         <button ref="selectButton" type="button" class="text-action" :aria-pressed="selectMode"
                 :disabled="working || (!selectMode && !ani.all.length)"
                 title="多选" @click="s.toggleSelectMode">{{ selectMode ? '取消' : '选择' }}</button>
@@ -142,10 +148,11 @@ function onKey(event: KeyboardEvent) {
         <button type="button" class="apl-primary" :disabled="working" aria-label="添加订阅" @click="s.adding.value = true">
           <SymbolIcon name="plus" :size="17"/><span>添加订阅</span>
         </button>
+        <GlassLayer kind="bar" :radius="999"/>
       </div>
     </header>
 
-    <div ref="filters" class="filters">
+    <div ref="filters" class="filters" :class="{'lg-filters': floating, 'can-pin': filterHeight, pinned}">
       <Segments class="statuses" role="group" aria-label="订阅状态">
         <button v-for="filter in statusFilters" :key="filter.value" type="button"
                 :aria-pressed="ani.status === filter.value" @click="ani.status = filter.value">
@@ -164,10 +171,11 @@ function onKey(event: KeyboardEvent) {
         <button v-if="ani.filtering" type="button" class="text-action" @click="clearFilters">清除筛选</button>
         <span role="status">{{ ani.filtered.length }} 项</span>
       </div>
+      <GlassLayer v-if="floating && filterHeight" kind="bar" :radius="20" class="filter-glass"/>
       <div v-if="working || ani.loading" class="busy" role="progressbar" aria-label="正在更新订阅"/>
     </div>
 
-    <div v-if="selectMode" ref="batchBar" class="batch" :aria-busy="working">
+    <div v-if="selectMode" ref="batchBar" class="batch lg-batch" :aria-busy="working">
       <span role="status">已选 {{ selectedIds.length }} 项</span>
       <button type="button" class="text-action" :disabled="working || !visibleIds.length"
               @click="selectResults">全选 {{ visibleIds.length }} 项</button>
@@ -184,6 +192,7 @@ function onKey(event: KeyboardEvent) {
           {{ inResults.length ? '只保留当前 ' + inResults.length + ' 项' : '清空选择' }}
         </button>
       </div>
+      <GlassLayer kind="bar" :radius="18"/>
     </div>
 
     <LibraryLoadFailure v-if="ani.loadFailed && ani.all.length"/>
@@ -220,7 +229,7 @@ function onKey(event: KeyboardEvent) {
 <style scoped>
 .library {
   container: library / inline-size;
-  --list-offset: calc(var(--batch-height) + max(8px, env(safe-area-inset-top)));
+  --list-offset: calc(var(--pinned-height) + max(8px, env(safe-area-inset-top)));
 }
 .toolbar, .filters, .summary, .batch, .season, .text-action {
   display: flex;
@@ -256,6 +265,33 @@ button:disabled { cursor: default; opacity: .45; }
   margin-bottom: 23px;
   border-bottom: 1px solid var(--apl-separator);
 }
+.filters.lg-filters {
+  --filter-gap: 17px;
+  margin: -6px -8px calc(23px + var(--filter-gap) - 6px);
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 20px;
+}
+.filters.lg-filters.can-pin {
+  top: max(8px, env(safe-area-inset-top));
+  position: sticky;
+  z-index: 2;
+  isolation: isolate;
+}
+.filters.lg-filters:not(.pinned) > .filter-glass,
+.filters.lg-filters.pinned::after { visibility: hidden; }
+.filters.lg-filters::after {
+  position: absolute;
+  content: "";
+  inset: auto 8px calc(6px - var(--filter-gap));
+  height: 1px;
+  background: var(--apl-separator);
+}
+.filters.lg-filters.pinned { box-shadow: var(--lg-float); }
+.filters.lg-filters .summary { padding-right: 6px; }
+.filters.lg-filters.pinned .statuses { background: transparent; box-shadow: none; }
+.filters.lg-filters .busy { inset-inline: 8px; width: auto; }
+.filters.lg-filters.pinned .busy { inset-inline: 20px; }
 .filters, .batch {
   font-size: var(--apl-label);
   font-variant-numeric: tabular-nums;
@@ -374,6 +410,7 @@ button:disabled { cursor: default; opacity: .45; }
   .search { order: 1; flex: 1 1 calc(100% - 120px); }
   .search + .views { order: 2; }
   .filters { padding-bottom: 13px; margin-bottom: 18px; }
+  .filters.lg-filters { --filter-gap: 13px; margin-bottom: 25px; }
   .statuses button { min-width: 58px; padding-inline: 8px; }
   .summary { gap: 8px; }
   .gallery { row-gap: 23px; }

@@ -78,6 +78,10 @@ export const usePrefsStore = defineStore('prefs', () => {
      */
     const themeId = persisted<string>('ani-webui-theme-id', meta.theme)
 
+    // 材质与配色分开。旧的 liquid-glass 主题仍是皮肤，启用它不会启动动态采样。
+    const liquidGlass = persisted<boolean>('ani-webui-tahoe-liquid-glass', false)
+    if (typeof liquidGlass.value !== 'boolean') liquidGlass.value = false
+
     /**
      * 是否加载 ani-rss「自定义 CSS/JS」框里的内容（api/custom.css、api/custom.js）。
      * 默认关：那里通常存的是针对 Element Plus 写的主题，在本 WebUI 里选择器一条都匹配不上，
@@ -125,7 +129,7 @@ export const usePrefsStore = defineStore('prefs', () => {
     const wallpaperVeil = persisted<number>('ani-webui-wallpaper-veil', .3)
 
     return {
-        mode, resolved, accent, themeId, loadCustomAssets,
+        mode, resolved, accent, themeId, liquidGlass, loadCustomAssets,
         showScore, showWeek, showLastDownloadTime, maxContentWidth, startupPage,
         cardSize, viewMode, sidebarCollapsed, followingCollapsed, wallpaperBlur, wallpaperVeil, coverClickAction,
     }

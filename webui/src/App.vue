@@ -11,6 +11,7 @@ import {useCustomAssets} from '@/composables/useCustomAssets'
 import SnackbarHost from '@/components/common/SnackbarHost.vue'
 import DefaultLoginNotice from '@/components/common/DefaultLoginNotice.vue'
 import {useDialogFocus} from '@/presets/apple/dialogFocus'
+import {provideGlass} from '@/presets/apple/glass/state'
 
 /** 演示构建才有的角标，正式产物里这个常量是 false，整块被摇掉 */
 const isDemo = __DEMO__ && __PRESET__ !== 'apple'
@@ -48,7 +49,10 @@ onErrorCaptured(error => {
 
 // 主题（内置明暗 + 11 款皮肤）统一由它接管
 useThemeManager()
-if (__PRESET__ === 'apple') useDialogFocus()
+if (__PRESET__ === 'apple') {
+  useDialogFocus()
+  provideGlass()
+}
 // ani-rss 自定义 CSS/JS 框的内容，默认不加载
 useCustomAssets()
 

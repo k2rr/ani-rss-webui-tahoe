@@ -24,6 +24,8 @@
 
 在左侧搜索或选择分类，右侧调整具体选项。外观、评分和分组方式只保存在当前浏览器，服务器设置单独保存。支持浅色、深色和跟随系统，转场尊重系统的「减少动态效果」偏好。
 
+本分支可在「设置 → 基本设置 → 外观与显示 → 本机偏好」打开[动态玻璃](docs/liquid-glass.md)。滚动订阅时，筛选栏浮在海报上方，边缘折射封面色彩。默认关闭，原有主题和明暗模式都能继续使用。公开的 v1.0.0 尚未包含此开关。
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop-dark-settings.jpg">
   <img src="docs/images/desktop-light-settings.jpg" alt="桌面端设置，左侧为分类与搜索，右侧为外观与显示选项">
