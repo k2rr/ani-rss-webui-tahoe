@@ -1,0 +1,33 @@
+Tahoe WebUI · Native sources and relinking
+
+The v1.0.0 release includes the upstream source archives and the build inputs
+for the player. See BUILD.md in the source tree for the complete instructions.
+No signing key is necessary to replace these files or install a modified build.
+
+FFmpeg n5.1.11 · single-thread audio decoder · LGPL-2.1-or-later
+https://github.com/FFmpeg/FFmpeg/tree/9192bfdba576103c4e248da58c23be15bfa6ce2e
+ffmpeg.wasm binding and command-line adapter
+https://github.com/ffmpegwasm/ffmpeg.wasm/tree/71aa99d37c02a7b4c435275ca9ef50e612f6efa1
+Use the included build-audio.sh (webui/tools/audio/build.sh in the repository)
+with emsdk 5.0.7. It builds the FFmpeg libraries from unmodified source and
+links the binding and fftools from ffmpeg.wasm as a separate WebAssembly
+module. See FFmpeg-NOTICES.txt, ffmpeg.wasm-MIT.txt and LGPL-2.1.txt.
+Emscripten 5.0.7 is also used by the two JASSUB workers below.
+
+JASSUB 2.5.7, standard and modern workers
+https://github.com/ThaUnknown/jassub/tree/70a5a234cbd3884e3d618bb0f1372d9ba4eb7cc5
+The two wasm files and src/default.woff2 match git blobs at this commit.
+Use .gitmodules, Dockerfile, functions.mk, build/patches, src/JASSUB.cpp
+and Makefile. Run make for legacy and MODERN=1 make for SIMD. Remove the
+prebuilt worker outputs before testing a rebuild. Also run the TypeScript build.
+https://github.com/emscripten-core/emscripten/tree/5.0.7
+lib/brotli    https://github.com/google/brotli/tree/e61745a6b7add50d380cfd7d3883dd6c62fc2c71
+lib/freetype  https://gitlab.freedesktop.org/freetype/freetype/-/tree/801cd842e27c85cb1d5000f6397f382ffe295daa
+mirror        https://github.com/freetype/freetype/tree/801cd842e27c85cb1d5000f6397f382ffe295daa
+lib/fribidi   https://github.com/fribidi/fribidi/tree/247fddc3599e3fe7b1b5cc21020c9eb51e662637
+lib/harfbuzz  https://github.com/harfbuzz/harfbuzz/tree/afcae83a064843d71d47624bc162e121cc56c08b
+lib/libass    https://github.com/libass/libass/tree/19bc3778f039323a8acad9869a79fa9132617e86
+
+Liberation Sans Regular 2.00.5, default.woff2, OFL 1.1
+https://github.com/liberationfonts/liberation-fonts/blob/2.00.5/LICENSE
+https://github.com/ThaUnknown/jassub/blob/70a5a234cbd3884e3d618bb0f1372d9ba4eb7cc5/src/default.woff2

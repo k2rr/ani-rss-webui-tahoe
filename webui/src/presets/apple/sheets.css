@@ -1,0 +1,441 @@
+/* 只处理弹窗直属的卡片。菜单、加载遮罩、批量添加中的内嵌表单各自保留滚动边界。 */
+html[data-ani-preset="apple"] .v-dialog {
+    --apl-sheet-gutter: 22px;
+    --apl-sheet-gap: 18px;
+    --apl-sheet-edge: 24px;
+    --apl-sheet-bar: color-mix(in srgb, var(--apl-grouped) 65%, var(--apl-surface));
+    --apl-sheet-shadow: 0 0 0 .5px var(--apl-separator), 0 4px 12px #0001, 0 18px 60px #0003;
+    --v-overlay-opacity: .24;
+}
+
+html[data-ani-preset="apple"][data-ani-mode="dark"] .v-dialog {
+    --apl-sheet-shadow: 0 0 0 1px var(--apl-separator), 0 18px 64px #0009;
+    --v-overlay-opacity: .46;
+}
+
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card {
+    --ani-card-alpha: 1;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: var(--apl-text);
+    border-radius: var(--apl-radius);
+    box-shadow: var(--apl-sheet-shadow);
+    overscroll-behavior: contain;
+}
+
+/* Vuetify 默认把初始焦点交给外层容器，内描边随卡片圆角走，全屏时也不会裁掉。 */
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content:focus-visible > .v-card {
+    outline: var(--apl-focus-ring);
+    outline-offset: -2px;
+}
+
+/* 全屏取决于设备，独立于窗口宽度。非全屏的确认框也要避开横屏刘海和键盘。 */
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content {
+    --apl-sheet-x: max(var(--apl-sheet-edge), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --apl-sheet-y: max(var(--apl-sheet-edge), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px));
+    --apl-sheet-height: calc(100dvh - 2 * var(--apl-sheet-y) - env(keyboard-inset-height, 0px));
+    width: calc(100% - 2 * var(--apl-sheet-x));
+    max-width: calc(100% - 2 * var(--apl-sheet-x));
+    max-height: calc(100% - 2 * var(--apl-sheet-y));
+    max-height: calc(min(100%, 100dvh) - 2 * var(--apl-sheet-y) - env(keyboard-inset-height, 0px));
+    margin: 0 0 env(keyboard-inset-height, 0px);
+}
+
+html[data-ani-preset="apple"] .v-dialog--fullscreen > .v-overlay__content {
+    height: 100dvh;
+}
+
+html[data-ani-preset="apple"] .v-dialog--fullscreen > .v-overlay__content > .v-card {
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        max(env(safe-area-inset-bottom, 0px), env(keyboard-inset-height, 0px)) env(safe-area-inset-left, 0px);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card > .v-card-title {
+    padding: var(--apl-sheet-gap) var(--apl-sheet-gutter) 12px;
+    line-height: 1.4;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card > .v-card-title:has(> .v-btn--icon) {
+    padding-block: 10px !important;
+}
+
+/* 主表单和视频列表的标题居中，关闭按钮不挤占文字位置。 */
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > :is(.ani-batch-card, .ani-edit-card, .ani-playlist-card, .ani-utility-card, .ani-collection-preview) > .v-card-title {
+    position: relative;
+    justify-content: center;
+    min-height: 58px;
+    padding-inline: 60px;
+    text-align: center;
+}
+
+html[data-ani-preset="apple"] :is(.ani-batch-card, .ani-edit-card, .ani-playlist-card, .ani-utility-card, .ani-collection-preview) > .v-card-title > .v-spacer {
+    display: none;
+}
+
+html[data-ani-preset="apple"] :is(.ani-batch-card, .ani-edit-card, .ani-playlist-card, .ani-utility-card, .ani-collection-preview) > .v-card-title > .v-btn--icon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 12px;
+    margin-block: auto;
+    background-color: var(--apl-fill);
+    color: var(--apl-secondary);
+}
+
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card > .v-card-subtitle {
+    margin-top: -6px;
+    padding-inline: var(--apl-sheet-gutter);
+    color: var(--apl-secondary);
+    opacity: 1;
+    font-size: var(--apl-caption);
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-ani-preset="apple"] .v-dialog .v-card-title > span.text-truncate,
+html[data-ani-preset="apple"] .ani-playlist-card .v-list-item-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    min-width: 0;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+}
+
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card > .v-tabs {
+    margin: 0 var(--apl-sheet-gutter) 14px;
+    padding-inline: 0;
+}
+
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card > .v-divider,
+html[data-ani-preset="apple"] .ani-form-embedded > div > .v-divider {
+    border-color: var(--apl-separator);
+    opacity: 1;
+}
+
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card > .v-card-text {
+    min-width: 0;
+    padding: var(--apl-sheet-gap) var(--apl-sheet-gutter);
+    font-size: var(--apl-body);
+    line-height: 1.6;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+    scroll-padding-block: var(--apl-sheet-gap);
+}
+
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card > .v-card-title + .v-card-text {
+    padding-top: 0;
+}
+
+html[data-ani-preset="apple"] .v-dialog--scrollable > .v-overlay__content > .v-card > .v-card-text {
+    overscroll-behavior-y: contain;
+}
+
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card > .v-card-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px var(--apl-sheet-gutter);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 文字放大后按钮可以增高，长操作名不能挤出确认框。 */
+html[data-ani-preset="apple"] .v-dialog .v-card-actions > .v-btn:not(.v-btn--icon) {
+    min-height: 40px;
+    height: auto;
+    padding-block: 7px;
+}
+html[data-ani-preset="apple"] .v-dialog .v-card-actions > .v-btn > .v-btn__content {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card > .v-divider + .v-card-actions {
+    background-color: var(--apl-sheet-bar);
+}
+
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card > .v-card-text + .v-card-actions {
+    padding-block: 0 var(--apl-sheet-gap);
+}
+
+html[data-ani-preset="apple"] .v-dialog :is(.bgm-view-switch, .view-switch) {
+    border: 0;
+    background: var(--apl-fill);
+}
+
+html[data-ani-preset="apple"] .v-dialog :is(.bgm-view-thumb, .view-switch-thumb) {
+    background: var(--apl-segment);
+    border: 0;
+    box-shadow: var(--apl-knob-shadow);
+}
+
+html[data-ani-preset="apple"] .v-dialog :is(.bgm-view-btn, .view-switch-btn).is-active {
+    color: var(--apl-text);
+}
+
+html[data-ani-preset="apple"] .v-dialog .browser > .toolbar {
+    padding-inline: var(--apl-sheet-gutter);
+}
+
+html[data-ani-preset="apple"] .v-dialog :is(.bgm-list-title, .bgm-poster-title, .poster-title) {
+    font-size: var(--apl-label);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+html[data-ani-preset="apple"] .v-dialog :is(.bgm-list-orig, .bgm-list-sub, .bgm-poster-date, .bgm-poster-orig) {
+    font-size: var(--apl-footnote);
+    line-height: 1.45;
+    color: var(--apl-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 新建和编辑共享单一滚动区，表头和底部操作始终可见。 */
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content >
+    :is(.ani-batch-card, .ani-edit-card) {
+    flex: none;
+    height: min(45.5rem, var(--apl-sheet-height));
+    border-radius: 24px;
+}
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content >
+    .ani-batch-card:has(> .queue-bar) {
+    height: min(49rem, var(--apl-sheet-height));
+}
+
+html[data-ani-preset="apple"] .v-dialog .ani-batch-card > .v-card-title {
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+html[data-ani-preset="apple"] .v-dialog .ani-batch-card .queue-tab {
+    max-width: min(290px, 100% - 8px);
+    font-size: var(--apl-label);
+    border: none;
+    background-color: var(--apl-fill);
+}
+html[data-ani-preset="apple"] .v-dialog .ani-batch-card .queue-nav.v-btn--icon {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 16px;
+}
+
+html[data-ani-preset="apple"] .v-dialog .ani-batch-card .queue-tab--active {
+    background-color: color-mix(in srgb, var(--apl-accent) 9%, transparent);
+    color: var(--apl-accent);
+}
+
+html[data-ani-preset="apple"] .v-dialog .ani-batch-card .queue-state {
+    opacity: 1;
+}
+html[data-ani-preset="apple"] .v-dialog .ani-batch-card .queue-tab--active .queue-state {
+    color: inherit !important;
+}
+
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .ani-batch-card > .v-card-text.apl-embedded,
+html[data-ani-preset="apple"] .apl-embedded .ani-form-embedded,
+html[data-ani-preset="apple"] .apl-embedded .ani-form-embedded > div {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .ani-edit-card > .v-card-text.apl-editor-scroll,
+html[data-ani-preset="apple"] .apl-embedded .v-card-text.apl-editor-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 20px var(--apl-sheet-gutter) 24px;
+    background: var(--apl-grouped);
+    scroll-padding-block: 20px;
+}
+
+html[data-ani-preset="apple"] .v-dialog .v-card .v-card-actions.apl-editor-actions {
+    flex: none;
+    flex-wrap: wrap;
+    padding: 12px var(--apl-sheet-gutter);
+    background: var(--apl-surface);
+    gap: 8px;
+}
+
+html[data-ani-preset="apple"] .apl-editor-actions .v-btn.v-btn--variant-text {
+    padding-inline: 6px;
+    color: var(--apl-accent);
+}
+
+html[data-ani-preset="apple"] .apl-editor-actions .v-btn.bg-primary {
+    min-width: 88px;
+    border-radius: 24px;
+    font-size: var(--apl-body);
+}
+
+@media (max-width: 600px) {
+    /* 简短的选择停靠在底部，多步骤编辑使用全屏，避免挤压可滚动的正文。 */
+    html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content:has(> :is(.ani-add-card, .apl-source-match)) {
+        align-self: flex-end;
+        width: 100%;
+        max-width: 100% !important;
+        max-height: calc(100dvh - max(14px, env(safe-area-inset-top)) - env(keyboard-inset-height, 0px));
+    }
+    html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > :is(.ani-add-card, .apl-source-match) {
+        border-radius: 24px 24px 0 0;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html[data-ani-preset="apple"] .v-dialog .v-card .v-card-actions.apl-editor-actions { padding-block: 9px; gap: 4px; }
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+    html[data-ani-preset="apple"] .v-dialog .v-card-actions .v-btn:not(.v-btn--icon) {
+        min-height: 44px;
+    }
+    html[data-ani-preset="apple"] .v-dialog .v-card-title > .v-btn--icon {
+        min-height: 40px;
+        min-width: 40px;
+    }
+}
+
+/* 剧集编号、文件大小和修改日期逐行对齐。 */
+html[data-ani-preset="apple"] .ani-playlist-card .apl-playlist-options {
+    padding-inline: var(--apl-sheet-gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--apl-caption);
+    color: var(--apl-secondary);
+    border-bottom: 1px solid var(--apl-separator);
+}
+html[data-ani-preset="apple"] .ani-playlist-card .apl-playlist-options button {
+    min-height: 44px;
+    color: var(--apl-accent);
+    font-weight: 500;
+}
+html[data-ani-preset="apple"] .ani-playlist-card .v-list .v-list-item-title {
+    display: block;
+    text-autospace: no-autospace;
+}
+html[data-ani-preset="apple"] .ani-playlist-card .show-full-names .v-list-item-title {
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    white-space: pre-wrap !important;
+}
+
+html[data-ani-preset="apple"] .ani-playlist-card .v-list {
+    --v-list-prepend-gap: 12px;
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-ani-preset="apple"] .ani-playlist-card .v-card-text > .v-list > .v-list-item {
+    margin-top: 0;
+    padding: 12px var(--apl-sheet-gutter);
+    border-radius: 0;
+}
+
+html[data-ani-preset="apple"] .ani-playlist-card .v-list-item + .v-list-item {
+    border-top: 1px solid var(--apl-separator);
+}
+
+html[data-ani-preset="apple"] .ani-playlist-card .v-list-item-title {
+    font-weight: 500;
+    margin-bottom: 3px;
+}
+
+@media (max-width: 760px) {
+    html[data-ani-preset="apple"] .v-dialog {
+        --apl-sheet-edge: 12px;
+        --apl-sheet-gutter: 16px;
+        --apl-sheet-gap: 16px;
+    }
+
+}
+
+@media (max-width: 600px) {
+    /* 给文件名单独一行，三个操作放在下方。保留原生列表项和键盘事件。 */
+    html[data-ani-preset="apple"] .ani-playlist-card .v-list-item {
+        grid-template-areas: "prepend content" "prepend append";
+        grid-template-columns: max-content minmax(0, 1fr);
+        row-gap: 4px;
+    }
+
+    html[data-ani-preset="apple"] .ani-playlist-card .v-list-item__prepend { align-self: start; }
+    html[data-ani-preset="apple"] .ani-playlist-card .v-list-item__append { justify-self: end; }
+
+    html[data-ani-preset="apple"] .ani-playlist-card .v-list-item-subtitle {
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+}
+
+@media (max-width: 350px) {
+    /* 评分框自带 12px 内边距，十个刻度在最窄的窗口也要同时可见。 */
+    html[data-ani-preset="apple"] .v-dialog .v-rating .v-btn {
+        width: calc((100vw - 2 * var(--apl-sheet-x) - 24px) / 10);
+    }
+}
+
+/* 矮窗口下放开表单的行内最小高度，让正文收缩和滚动，标题、标签和操作栏留在原位。 */
+@media (max-height: 740px), (max-width: 760px) {
+    html[data-ani-preset="apple"] .v-dialog--scrollable > .v-overlay__content > .v-card > .pane {
+        min-height: 0 !important;
+    }
+}
+
+@media (max-height: 480px) {
+    html[data-ani-preset="apple"] .v-dialog {
+        --apl-sheet-edge: 8px;
+        --apl-sheet-gap: 12px;
+    }
+
+    html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card > .v-tabs {
+        margin-bottom: 8px;
+    }
+
+    html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card > .v-card-actions {
+        padding-block: 6px;
+    }
+}
+
+/* 设置内的表单与订阅编辑共享标题、底部动作和滚动边界。 */
+html[data-ani-preset="apple"] .ani-utility-card {
+    --pref-gutter: 16px;
+    --pref-group: var(--apl-surface);
+    --pref-link: var(--apl-accent);
+}
+
+html[data-ani-preset="apple"] .ani-utility-card > .v-card-text {
+    background: var(--apl-grouped);
+    overscroll-behavior: contain;
+}
+
+html[data-ani-preset="apple"] .ani-utility-card .v-card-text > h3 {
+    margin: 22px 0 8px 4px;
+    font-size: var(--apl-label);
+    color: var(--apl-secondary);
+    font-weight: 550;
+}
+
+html[data-ani-preset="apple"] .ani-utility-card .v-card-text > h3:first-child { margin-top: 0; }
+html[data-ani-preset="apple"] .ani-utility-card .apl-pref-field { overflow-wrap: anywhere; }
+html[data-ani-preset="apple"] .ani-utility-card .apl-pref-field > label { font-weight: 450; }
+html[data-ani-preset="apple"] .ani-utility-card .apl-pref-field > .v-textarea { font-size: var(--apl-body); }
+
+/* 固定工作区只用于多段表单。短确认框由标题、说明和按钮撑开。 */
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content >
+    .v-card.ani-utility-card:is(.notification-editor, .collection-card:not(.needs-subject)) {
+    flex: none;
+    height: min(704px, var(--apl-sheet-height));
+    max-height: var(--apl-sheet-height);
+    border-radius: 24px;
+}

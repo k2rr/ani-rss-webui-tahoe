@@ -1,0 +1,162 @@
+[
+  {
+    "repository": "FFmpeg/FFmpeg",
+    "ref": "n5.1.11",
+    "commit": "9192bfdba576103c4e248da58c23be15bfa6ce2e",
+    "url": "https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/9192bfdba576103c4e248da58c23be15bfa6ce2e",
+    "bytes": 14536528,
+    "sha256": "e6d3b4d6f2053876717cf8d6c9544228dd151dadabbcf7adda3748f270d5cbcb",
+    "file": "FFmpeg-FFmpeg-9192bfdba576103c4e248da58c23be15bfa6ce2e.tar.gz",
+    "entries": 7924
+  },
+  {
+    "repository": "ffmpegwasm/ffmpeg.wasm",
+    "ref": "v12.15",
+    "commit": "71aa99d37c02a7b4c435275ca9ef50e612f6efa1",
+    "url": "https://codeload.github.com/ffmpegwasm/ffmpeg.wasm/tar.gz/71aa99d37c02a7b4c435275ca9ef50e612f6efa1",
+    "bytes": 1329368,
+    "sha256": "53c5842f160cece0e39345876f9483b56aa84b966637ff6f624353a0fa884219",
+    "file": "ffmpegwasm-ffmpeg.wasm-71aa99d37c02a7b4c435275ca9ef50e612f6efa1.tar.gz",
+    "entries": 375
+  },
+  {
+    "repository": "ThaUnknown/jassub",
+    "ref": "2.5.7",
+    "commit": "70a5a234cbd3884e3d618bb0f1372d9ba4eb7cc5",
+    "url": "https://codeload.github.com/ThaUnknown/jassub/tar.gz/70a5a234cbd3884e3d618bb0f1372d9ba4eb7cc5",
+    "bytes": 2205924,
+    "sha256": "6745a0a481e2ab5ccbe8e8c02e7c9208d3fcb5daf5219fe35fc754932ab6ecc0",
+    "file": "ThaUnknown-jassub-70a5a234cbd3884e3d618bb0f1372d9ba4eb7cc5.tar.gz",
+    "entries": 66
+  },
+  {
+    "repository": "google/brotli",
+    "ref": "gitlink",
+    "commit": "e61745a6b7add50d380cfd7d3883dd6c62fc2c71",
+    "url": "https://codeload.github.com/google/brotli/tar.gz/e61745a6b7add50d380cfd7d3883dd6c62fc2c71",
+    "bytes": 487278,
+    "sha256": "280a7d0963ff6302f003c0bb4f414405924e1393ca70d5c61cc30d98ddaf2f49",
+    "file": "google-brotli-e61745a6b7add50d380cfd7d3883dd6c62fc2c71.tar.gz",
+    "entries": 149
+  },
+  {
+    "repository": "freetype/freetype",
+    "ref": "gitlink",
+    "commit": "801cd842e27c85cb1d5000f6397f382ffe295daa",
+    "url": "https://codeload.github.com/freetype/freetype/tar.gz/801cd842e27c85cb1d5000f6397f382ffe295daa",
+    "bytes": 2182957,
+    "sha256": "644c4eb98677385b70412af59c03f5504587d5ce02387b1bcaac12abe1aadbc7",
+    "file": "freetype-freetype-801cd842e27c85cb1d5000f6397f382ffe295daa.tar.gz",
+    "entries": 790
+  },
+  {
+    "repository": "fribidi/fribidi",
+    "ref": "gitlink",
+    "commit": "247fddc3599e3fe7b1b5cc21020c9eb51e662637",
+    "url": "https://codeload.github.com/fribidi/fribidi/tar.gz/247fddc3599e3fe7b1b5cc21020c9eb51e662637",
+    "bytes": 2109905,
+    "sha256": "63f084af582f8a67126ecccdaaa1da469330fe50475647c56c27a23306078cd5",
+    "file": "fribidi-fribidi-247fddc3599e3fe7b1b5cc21020c9eb51e662637.tar.gz",
+    "entries": 148
+  },
+  {
+    "repository": "harfbuzz/harfbuzz",
+    "ref": "gitlink",
+    "commit": "afcae83a064843d71d47624bc162e121cc56c08b",
+    "url": "https://codeload.github.com/harfbuzz/harfbuzz/tar.gz/afcae83a064843d71d47624bc162e121cc56c08b",
+    "bytes": 36360414,
+    "sha256": "2aa7aeb1e67bf453a69977376245dac8fe0a740276bc4db1adc98dd04e7f6455",
+    "file": "harfbuzz-harfbuzz-afcae83a064843d71d47624bc162e121cc56c08b.tar.gz",
+    "entries": 3370
+  },
+  {
+    "repository": "libass/libass",
+    "ref": "gitlink",
+    "commit": "19bc3778f039323a8acad9869a79fa9132617e86",
+    "url": "https://codeload.github.com/libass/libass/tar.gz/19bc3778f039323a8acad9869a79fa9132617e86",
+    "bytes": 356653,
+    "sha256": "077a640d0b8a733de7e9d962a0c31afd344a48998ae6889db6cc6ac979fb0cb4",
+    "file": "libass-libass-19bc3778f039323a8acad9869a79fa9132617e86.tar.gz",
+    "entries": 151
+  },
+  {
+    "repository": "ThaUnknown/rvfc-polyfill",
+    "ref": "1.0.8",
+    "commit": "df03ea79b785098712156b1b0f6b7d6bf2b920c7",
+    "url": "https://codeload.github.com/ThaUnknown/rvfc-polyfill/tar.gz/df03ea79b785098712156b1b0f6b7d6bf2b920c7",
+    "bytes": 14076,
+    "sha256": "50bc4d85b1d12e1b3f379338be2b74b36d63ad57ca88573438892a575f8a9afe",
+    "file": "ThaUnknown-rvfc-polyfill-df03ea79b785098712156b1b0f6b7d6bf2b920c7.tar.gz",
+    "entries": 5
+  },
+  {
+    "repository": "zzzwannasleep/webplayer",
+    "ref": "a1c570b",
+    "commit": "a1c570bb8db4929cbb410093595143c8efcbacbd",
+    "url": "https://codeload.github.com/zzzwannasleep/webplayer/tar.gz/a1c570bb8db4929cbb410093595143c8efcbacbd",
+    "bytes": 429044,
+    "sha256": "4052ff4358a027262e01abfae373c6ed1810286f8bc73a383f13ceee0ec637a0",
+    "file": "zzzwannasleep-webplayer-a1c570bb8db4929cbb410093595143c8efcbacbd.tar.gz",
+    "entries": 116
+  },
+  {
+    "repository": "emscripten-core/emscripten",
+    "ref": "5.0.7",
+    "commit": "263db4cffa6f9fc2ec514a70abac81362ea41849",
+    "url": "https://codeload.github.com/emscripten-core/emscripten/tar.gz/263db4cffa6f9fc2ec514a70abac81362ea41849",
+    "bytes": 34561651,
+    "sha256": "d34ff1cb0ab99f74c0aefd4641f7a514754f2f6218d540d135ef1cf8467b08ba",
+    "file": "emscripten-core-emscripten-263db4cffa6f9fc2ec514a70abac81362ea41849.tar.gz",
+    "entries": 12044
+  },
+  {
+    "repository": "ffmpegwasm/ffmpeg.wasm",
+    "ref": "@ffmpeg/ffmpeg 0.12.15",
+    "commit": "f78aed147c4185484da8eba1d97c51354a5e3352",
+    "url": "https://codeload.github.com/ffmpegwasm/ffmpeg.wasm/tar.gz/f78aed147c4185484da8eba1d97c51354a5e3352",
+    "bytes": 1329357,
+    "sha256": "fbae7435c7875252a1903069a6679d25063517b22e84c60fc898c93c92792984",
+    "file": "ffmpegwasm-ffmpeg.wasm-f78aed147c4185484da8eba1d97c51354a5e3352.tar.gz",
+    "entries": 375
+  },
+  {
+    "repository": "ThaUnknown/abslink",
+    "ref": "1.2.2",
+    "commit": "a1f6f8b7e09489f4de348650fd3dba4ea6022279",
+    "url": "https://codeload.github.com/ThaUnknown/abslink/tar.gz/a1f6f8b7e09489f4de348650fd3dba4ea6022279",
+    "bytes": 42421,
+    "sha256": "388a1f55ec2ea7bde22a5dc713d1944921b0167b883814f4c873b746ce8f84d9",
+    "file": "ThaUnknown-abslink-a1f6f8b7e09489f4de348650fd3dba4ea6022279.tar.gz",
+    "entries": 13
+  },
+  {
+    "repository": "ThaUnknown/lfa-ponyfill",
+    "ref": "1.1.1",
+    "commit": "04df5337c76fe031ed06c7949fe7675ac2baa27b",
+    "url": "https://codeload.github.com/ThaUnknown/lfa-ponyfill/tar.gz/04df5337c76fe031ed06c7949fe7675ac2baa27b",
+    "bytes": 17000,
+    "sha256": "b35697f65aa5a75051a2e71025e29b726b6538195a16a35d2042767e50d121b5",
+    "file": "ThaUnknown-lfa-ponyfill-04df5337c76fe031ed06c7949fe7675ac2baa27b.tar.gz",
+    "entries": 8
+  },
+  {
+    "repository": "ThaUnknown/throughput",
+    "ref": "1.0.2",
+    "commit": "f03e2e8b87853c86273ed2100546d24b6b3e046a",
+    "url": "https://codeload.github.com/ThaUnknown/throughput/tar.gz/f03e2e8b87853c86273ed2100546d24b6b3e046a",
+    "bytes": 1831,
+    "sha256": "2a8f11fbb65ddfe69107f29dffa190208717c65db8f2c2c61c1f8429aee072c0",
+    "file": "ThaUnknown-throughput-f03e2e8b87853c86273ed2100546d24b6b3e046a.tar.gz",
+    "entries": 7
+  },
+  {
+    "repository": "evanw/esbuild",
+    "ref": "v0.28.1",
+    "commit": "bb9db84c02433fbe37b3509f53f9f3e3cc48725e",
+    "url": "https://codeload.github.com/evanw/esbuild/tar.gz/bb9db84c02433fbe37b3509f53f9f3e3cc48725e",
+    "bytes": 1999234,
+    "sha256": "ab3d83d34f00117170518097c07ed05b534c64403c6f9f96c21898ce32bc6921",
+    "file": "evanw-esbuild-bb9db84c02433fbe37b3509f53f9f3e3cc48725e.tar.gz",
+    "entries": 439
+  }
+]

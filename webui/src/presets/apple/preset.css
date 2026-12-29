@@ -1,0 +1,237 @@
+@import './controls.css';
+@import './sheets.css';
+@import './source-browser.css';
+@import './transitions.css';
+
+/* 放在 html 上，登录页、侧栏与挂在 body 下的菜单和对话框共用同一套排印。 */
+html[data-ani-preset="apple"] {
+    color-scheme: light;
+    --apl-font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", system-ui,
+        "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+    --apl-mono: ui-monospace, "SFMono-Regular", Menlo, "Cascadia Mono", Consolas, monospace;
+    --apl-body: .9375rem;
+    --apl-label: .875rem;
+    --apl-caption: .8125rem;
+    --apl-footnote: .75rem;
+    --apl-section: 1.375rem;
+    --apl-text: #1c1c1e;
+    --apl-secondary: #626269;
+    --apl-tertiary: #727279;
+    --apl-surface: #fff;
+    --apl-canvas: #fff;
+    --apl-grouped: #f5f5f7;
+    --apl-fill: rgb(118 118 128 / 11%);
+    --apl-separator: rgb(60 60 67 / 16%);
+    --apl-accent: #0667d2;
+    --apl-link: var(--apl-accent);
+    --apl-focus-ring: 2px solid var(--apl-accent);
+    --apl-button: #076bdc;
+    --apl-danger: #c82a29;
+    --apl-success: #207c3b;
+    --apl-radius: 16px;
+    --apl-ease: cubic-bezier(.22, .68, .16, 1);
+    --apl-gutter: clamp(18px, 3vw, 44px);
+    --apl-sidebar-width: clamp(238px, 8rem + 54px, 320px);
+    --ani-page-bottom: 0px;
+    --m-dur: 180ms;
+    --m-dur-slow: 260ms;
+    --m-ease: var(--apl-ease);
+    --m-ease-out: cubic-bezier(.18, .86, .26, 1);
+    --m-rise: 4px;
+    --m-scale: 1;
+    --m-stagger: 10ms;
+    --m-lift: -2px;
+    --m-lift-shadow: 0 5px 18px rgb(0 0 0 / 10%);
+    --m-press: .98;
+    scroll-padding-block: 20px calc(24px + var(--ani-page-bottom));
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+html[data-ani-preset="apple"][data-ani-mode="dark"] {
+    color-scheme: dark;
+    --apl-text: #f5f5f7;
+    --apl-secondary: #b5b5bc;
+    --apl-tertiary: #a1a1a8;
+    --apl-surface: #1c1c1e;
+    --apl-canvas: #111113;
+    --apl-grouped: #222225;
+    --apl-fill: rgb(151 151 166 / 18%);
+    --apl-separator: rgb(210 210 225 / 17%);
+    --apl-accent: #65b1ff;
+    --apl-button: #006bdc;
+    --apl-danger: #ff6961;
+    --apl-success: #38d767;
+}
+html[data-ani-preset="apple"] body {
+    background-color: var(--apl-canvas);
+}
+html[data-ani-preset="apple"] body :is(.v-application, .v-overlay-container, .v-overlay) {
+    color: var(--apl-text);
+    font-family: var(--apl-font);
+    font-size: var(--apl-body);
+    font-weight: 400;
+    font-kerning: normal;
+    font-optical-sizing: auto;
+    line-height: 1.52;
+    letter-spacing: normal;
+    text-autospace: normal;
+    line-break: strict;
+    -webkit-font-smoothing: antialiased;
+}
+html[data-ani-preset="apple"] :is([lang="ja"], :lang(ja)) {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+}
+html[data-ani-preset="apple"] :is(.text-caption, .text-body-1, .text-body-2, .text-subtitle-1,
+    .text-subtitle-2, .text-h5, .text-h6, .v-card-title, .v-list-item-title, .v-list-item-subtitle) {
+    font-family: var(--apl-font) !important;
+    letter-spacing: normal !important;
+}
+html[data-ani-preset="apple"] :is(p, .v-card-subtitle, .v-messages__message) {
+    text-wrap: pretty;
+}
+html[data-ani-preset="apple"] :is(input, textarea, pre, code, kbd, .log-box) {
+    text-autospace: no-autospace;
+}
+html[data-ani-preset="apple"] :is(pre, code, kbd, .log-box) {
+    font-family: var(--apl-mono);
+    font-variant-numeric: tabular-nums;
+}
+/* 仅提供默认焦点。滚动容器中的按钮可以在本组件用内描边，避免被裁切。 */
+html[data-ani-preset="apple"] :where(button, a, summary, select, [tabindex]):focus-visible:where(
+    :not(.v-btn, .v-list-item, .v-overlay__content, .v-field__input)
+) {
+    outline: var(--apl-focus-ring);
+    outline-offset: 2px;
+}
+html[data-ani-preset="apple"] :is(button, a) { touch-action: manipulation; }
+html[data-ani-preset="apple"] button:disabled { cursor: default; }
+html[data-ani-preset="apple"] .apl-page {
+    width: 100%;
+    min-width: 0;
+    max-width: min(1440px, var(--apl-content-width, 1440px));
+    margin-inline: auto;
+    padding: max(28px, env(safe-area-inset-top, 0px)) var(--apl-gutter) calc(48px + var(--ani-page-bottom));
+    padding-right: max(var(--apl-gutter), env(safe-area-inset-right, 0px));
+}
+.apl-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+.apl-page-head h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -.015em;
+    line-height: 1.22;
+    text-wrap: balance;
+}
+.apl-primary, .apl-icon-btn, .apl-segments > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    gap: 5px;
+    min-height: 36px;
+    line-height: 1.25;
+    font-size: var(--apl-label);
+    font-weight: 550;
+    color: var(--apl-text);
+    vertical-align: middle;
+    user-select: none;
+    white-space: nowrap;
+    transition: background-color .16s var(--apl-ease), transform .16s var(--apl-ease), opacity .16s;
+}
+html[data-ani-preset="apple"] .apl-primary {
+    padding: 7px 16px;
+    color: white;
+    background-color: var(--apl-button);
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.apl-icon-btn {
+    width: 36px;
+    height: 36px;
+    background-color: var(--apl-fill);
+    border-radius: 50%;
+}
+.apl-segments {
+    display: inline-flex;
+    align-items: stretch;
+    max-width: 100%;
+    padding: 3px;
+    gap: 2px;
+    border-radius: 11px;
+    background-color: var(--apl-fill);
+}
+.apl-segments > button {
+    flex: 1 1 auto;
+    min-height: 30px;
+    padding: 4px 13px;
+    border-radius: 8px;
+    font-size: var(--apl-caption);
+    font-weight: 500;
+}
+.apl-segments > button[aria-pressed="true"] {
+    background-color: var(--apl-segment);
+    font-weight: 600;
+    box-shadow: 0 1px 4px #0002, 0 0 0 .5px #0001;
+}
+:is(.apl-primary, .apl-icon-btn, .apl-segments > button):disabled { opacity: .45; }
+:is(.apl-primary, .apl-icon-btn):active:not(:disabled) { opacity: .8; }
+@media (prefers-reduced-motion: no-preference) {
+    :is(.apl-primary, .apl-icon-btn):active:not(:disabled) { transform: scale(.975); }
+}
+@media (hover: hover) {
+    .apl-icon-btn:enabled:hover, .apl-segments > button:not([aria-pressed="true"], [aria-selected="true"]):enabled:hover {
+        background-color: color-mix(in srgb, var(--apl-text) 14%, transparent);
+    }
+    .apl-primary:enabled:hover { background-color: color-mix(in srgb, var(--apl-button), black 9%); }
+}
+@media (max-width: 760px) {
+    html[data-ani-preset="apple"] {
+        --apl-sidebar-width: 0px;
+        --ani-page-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+        --apl-gutter: clamp(16px, 5vw, 24px);
+    }
+    html[data-ani-preset="apple"] .apl-page {
+        padding-top: calc(18px + env(safe-area-inset-top, 0px));
+        padding-left: max(var(--apl-gutter), env(safe-area-inset-left, 0px));
+        padding-bottom: calc(20px + var(--ani-page-bottom));
+    }
+    .apl-page-head { margin-bottom: 16px; }
+    .apl-page-head h1 { font-size: 1.875rem; }
+}
+@media (max-width: 760px), (pointer: coarse) {
+    .apl-icon-btn { width: 40px; height: 40px; }
+    .apl-primary, .apl-icon-btn { min-height: 40px; }
+    .apl-segments > button { min-height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-ani-preset="apple"] {
+        --apl-reveal: 0ms;
+        --apl-present: 0ms;
+        --m-dur: 0ms;
+        --m-dur-slow: 0ms;
+        --m-stagger: 0ms;
+    }
+    html[data-ani-preset="apple"] *, html[data-ani-preset="apple"] *::before, html[data-ani-preset="apple"] *::after {
+        transition-duration: .001ms !important;
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+}
+@media (prefers-contrast: more) {
+    html:root[data-ani-preset="apple"] {
+        --apl-secondary: var(--apl-text);
+        --apl-tertiary: var(--apl-text);
+        --apl-separator: currentColor;
+    }
+}
+@media (forced-colors: active) {
+    html[data-ani-preset="apple"] { --apl-focus-ring: 2px solid Highlight; }
+}

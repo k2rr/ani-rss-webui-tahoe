@@ -1,0 +1,608 @@
+/* 保留各页的尺寸、定位和交互语义，形状和状态在 Apple 预设内统一处理。 */
+html[data-ani-preset="apple"] {
+    --apl-segment: #fff;
+    --apl-switch-off: #d1d1d6;
+    --apl-switch-on: #34c759;
+    --apl-knob-shadow: 0 1px 4px rgb(0 0 0 / 20%), 0 0 0 0.5px rgb(0 0 0 / 8%);
+    --apl-popover-shadow: 0 0 0 0.5px var(--apl-separator), 0 5px 24px rgb(0 0 0 / 14%);
+}
+
+html[data-ani-preset="apple"][data-ani-mode="dark"] {
+    --apl-segment: #636366;
+    --apl-switch-off: #48484a;
+    --apl-switch-on: #30d158;
+    --apl-popover-shadow: 0 0 0 1px var(--apl-separator), 0 5px 24px rgb(0 0 0 / 32%);
+}
+
+/* 小字号蓝字和白字实心按钮共用页面调好的可读配色。第三方配色仍由主题管理。 */
+html[data-ani-preset="apple"]:is([data-ani-theme="apple"], :not([data-ani-theme])) :is(.v-btn, .v-chip).bg-primary {
+    background-color: var(--apl-button) !important;
+}
+
+html[data-ani-preset="apple"]:is([data-ani-theme="apple"], :not([data-ani-theme])) :is(.doc-link, .grp-name),
+html[data-ani-preset="apple"]:is([data-ani-theme="apple"], :not([data-ani-theme])) :is(.v-btn, .v-chip, .v-list-item, span).text-primary {
+    color: var(--apl-accent) !important;
+}
+
+/* 操作按钮、低强调的辅助操作和纯图标按钮。评分控件沿用自己的尺寸和交互。 */
+html[data-ani-preset="apple"] .v-btn {
+    font-weight: 500;
+    letter-spacing: normal;
+    text-indent: 0;
+    text-transform: none;
+    line-height: 1.35;
+    transition: background-color 140ms var(--apl-ease), opacity 140ms var(--apl-ease);
+}
+
+html[data-ani-preset="apple"] .v-btn:not(.v-btn--icon, .v-tab) {
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+html[data-ani-preset="apple"] .v-btn--size-default:not(.v-btn--icon, .v-tab) {
+    font-size: var(--apl-label);
+    padding-inline: 14px;
+}
+
+html[data-ani-preset="apple"] .v-btn--size-small:not(.v-btn--icon, .v-tab) {
+    font-size: var(--apl-caption);
+    padding-inline: 10px;
+    border-radius: 8px;
+}
+
+html[data-ani-preset="apple"] .v-btn--size-x-small:not(.v-btn--icon) {
+    font-size: var(--apl-footnote);
+    border-radius: 7px;
+}
+
+html[data-ani-preset="apple"] .v-btn--variant-flat:not(.v-btn--icon) {
+    font-weight: 600;
+}
+
+html[data-ani-preset="apple"] .v-btn--variant-outlined {
+    border-color: var(--apl-separator);
+}
+
+html[data-ani-preset="apple"] .v-btn--variant-tonal > .v-btn__underlay,
+html[data-ani-preset="apple"] .v-chip--variant-tonal > .v-chip__underlay {
+    opacity: .09;
+}
+
+html[data-ani-preset="apple"] .v-btn.v-btn--disabled {
+    opacity: var(--v-disabled-opacity);
+}
+
+html[data-ani-preset="apple"] .v-btn--disabled:is(.v-btn--variant-flat, .v-btn--variant-elevated) {
+    color: var(--apl-secondary);
+    background-color: var(--apl-fill);
+}
+
+html[data-ani-preset="apple"] .v-btn.v-btn--disabled > .v-btn__overlay,
+html[data-ani-preset="apple"] .v-btn:focus-visible::after,
+html[data-ani-preset="apple"] .v-list-item:is(:focus-visible, .v-list-item--focus-visible)::after {
+    opacity: 0;
+}
+
+/* 同时覆盖原生焦点与 Vuetify 通过 aria-activedescendant 标记的当前项。 */
+html[data-ani-preset="apple"] :is(.v-btn, .v-slider-thumb, .v-icon--clickable):focus-visible,
+html[data-ani-preset="apple"] .v-selection-control--focus-visible .v-selection-control__wrapper {
+    outline: var(--apl-focus-ring);
+    outline-offset: 2px;
+}
+
+html[data-ani-preset="apple"] :is(.v-tab.v-btn, .v-list-item, .v-chip, .v-chip__close,
+    .v-data-table__th--sortable, .v-field__clearable .v-icon, .v-expansion-panel-title):focus-visible,
+html[data-ani-preset="apple"] .v-list-item.v-list-item--focus-visible {
+    outline: var(--apl-focus-ring);
+    outline-offset: -2px;
+}
+
+html[data-ani-preset="apple"] .v-btn:not(.v-btn--disabled, .v-tab):active > .v-btn__overlay,
+html[data-ani-preset="apple"] .v-chip--link:active > .v-chip__overlay,
+html[data-ani-preset="apple"] .v-list-item--link:active > .v-list-item__overlay {
+    opacity: .15;
+    transition-duration: 0s;
+}
+
+/* 表单。只接管 solo 系列，显式指定的 outlined（如数据表的分页数）保留原生布局。 */
+html[data-ani-preset="apple"] .v-field:is(.v-field--variant-solo, .v-field--variant-solo-filled) {
+    --apl-field-edge: transparent;
+    --apl-field-ring: transparent;
+    background: var(--apl-fill);
+    color: var(--apl-text);
+    caret-color: var(--apl-accent);
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px var(--apl-field-edge), 0 0 0 3px var(--apl-field-ring);
+    font-size: var(--apl-body);
+    line-height: 1.5rem;
+    transition: box-shadow 150ms var(--apl-ease), background-color 150ms var(--apl-ease);
+}
+
+html[data-ani-preset="apple"] .v-field--variant-solo-filled .v-field__overlay {
+    background: transparent;
+}
+
+html[data-ani-preset="apple"] .v-field:is(.v-field--variant-solo, .v-field--variant-solo-filled):not(.v-field--prepended) {
+    --v-field-padding-start: 12px;
+}
+
+html[data-ani-preset="apple"] .v-field:is(.v-field--variant-solo, .v-field--variant-solo-filled):not(.v-field--appended) {
+    --v-field-padding-end: 12px;
+}
+
+html[data-ani-preset="apple"] .v-field.v-field--focused:not(.v-field--disabled) {
+    --apl-field-edge: var(--apl-accent);
+    --apl-field-ring: color-mix(in srgb, var(--apl-accent) 20%, transparent);
+}
+
+html[data-ani-preset="apple"] .v-input .v-field.v-field--error {
+    --apl-field-edge: var(--apl-danger);
+    --apl-field-ring: color-mix(in srgb, var(--apl-danger) 16%, transparent);
+}
+
+/* 纠错时仍看得出焦点落在哪一栏。清除按钮获得键盘焦点后无需悬停即可发现。 */
+html[data-ani-preset="apple"] .v-field.v-field--error.v-field--focused {
+    --apl-field-ring: color-mix(in srgb, var(--apl-accent) 28%, transparent);
+}
+html[data-ani-preset="apple"] .v-field__clearable:focus-within { opacity: 1; }
+html[data-ani-preset="apple"] .v-field__clearable .v-icon { border-radius: 50%; }
+
+/* 多行框通过 parseFloat 读取这三个变量，保持 px 数值。无标签的搜索框仍居中。 */
+html[data-ani-preset="apple"] .v-field:is(.v-field--variant-solo, .v-field--variant-solo-filled):not(.v-field--no-label, .v-field--single-line) {
+    --v-input-padding-top: 12px;
+    --v-field-padding-top: 8px;
+    --v-field-padding-bottom: 4px;
+    --v-field-input-padding-top: max(20px, 1.25rem);
+    --apl-label-top: 4px;
+}
+
+html[data-ani-preset="apple"] .v-input--density-compact .v-field:is(.v-field--variant-solo, .v-field--variant-solo-filled):not(.v-field--no-label, .v-field--single-line) {
+    --v-input-control-height: 44px;
+    --v-input-padding-top: 10px;
+    --v-field-padding-bottom: 2px;
+    --v-field-input-padding-top: max(18px, 1.125rem);
+    --apl-label-top: 2px;
+}
+
+html[data-ani-preset="apple"] .v-input .v-field__field > .v-label.v-field-label--floating {
+    top: var(--apl-label-top);
+    color: var(--apl-secondary);
+    font-size: var(--apl-footnote);
+    line-height: 1.25;
+    font-weight: 500;
+    opacity: 1;
+    letter-spacing: normal;
+}
+
+html[data-ani-preset="apple"] .v-input--error .v-field__field > .v-label.v-field-label--floating {
+    color: var(--apl-danger);
+}
+
+html[data-ani-preset="apple"] .v-field .v-field__input {
+    letter-spacing: normal;
+}
+
+html[data-ani-preset="apple"] .v-field :is(input, textarea)::placeholder {
+    color: var(--apl-secondary);
+    opacity: 1;
+}
+
+html[data-ani-preset="apple"] .v-field :is(.v-select__menu-icon, .v-combobox__menu-icon) {
+    color: var(--apl-secondary);
+    font-size: 1.2rem;
+    opacity: 1;
+    transition: transform 170ms var(--apl-ease);
+}
+
+html[data-ani-preset="apple"] .v-input .v-input__details {
+    padding-inline: 8px;
+    font-size: var(--apl-footnote);
+    letter-spacing: normal;
+}
+
+html[data-ani-preset="apple"] .v-input .v-messages__message {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+html[data-ani-preset="apple"] .v-input:not(.v-input--error) .v-messages {
+    color: var(--apl-secondary);
+    opacity: 1;
+}
+
+/* 禁用状态只弱化控件本身，使用方式和生效条件仍需要可读。 */
+html[data-ani-preset="apple"] .v-input--disabled .v-input__details {
+    opacity: 1;
+}
+
+/* 开关的 48 × 28 轨道沿用 Vuetify 的 ±10px 位移，按键、点击轨道和 RTL 保持一致。 */
+html[data-ani-preset="apple"] .v-switch.v-switch--inset .v-selection-control__wrapper {
+    width: 48px;
+    height: 28px;
+    border-radius: 14px;
+}
+
+html[data-ani-preset="apple"] .v-switch .v-selection-control .v-switch__track {
+    min-width: 100%;
+    height: 100%;
+    border: 0;
+    opacity: 1;
+    background-color: var(--apl-switch-off);
+    transition: background-color 180ms var(--apl-ease);
+}
+
+html[data-ani-preset="apple"] .v-switch .v-selection-control--dirty .v-switch__track {
+    background-color: var(--apl-switch-on) !important;
+}
+
+html[data-ani-preset="apple"] .v-switch .v-selection-control__input {
+    width: 28px;
+    height: 40px;
+    transition: transform 190ms var(--apl-ease);
+}
+
+html[data-ani-preset="apple"] .v-switch.v-switch--inset .v-switch__thumb {
+    width: 24px;
+    height: 24px;
+    transform: none;
+    transition: none;
+}
+
+html[data-ani-preset="apple"] .v-switch.v-switch--inset .v-switch__thumb,
+html[data-ani-preset="apple"] .v-slider .v-slider-thumb__surface {
+    background-color: #fff;
+    box-shadow: var(--apl-knob-shadow) !important;
+}
+
+html[data-ani-preset="apple"] .v-selection-control .v-label {
+    font-size: var(--apl-label);
+    letter-spacing: normal;
+    line-height: 1.45;
+}
+
+html[data-ani-preset="apple"] .v-selection-control__input::before {
+    content: none;
+}
+
+html[data-ani-preset="apple"] .v-checkbox-btn .v-selection-control__wrapper {
+    border-radius: 7px;
+}
+
+html[data-ani-preset="apple"] .v-radio .v-selection-control__wrapper {
+    border-radius: 50%;
+}
+
+html[data-ani-preset="apple"] .v-checkbox-btn .v-selection-control__input:has(input[aria-checked="mixed"]) {
+    color: var(--apl-accent);
+}
+
+/* 分段选择。仅容器内的可滚动轨道着色，左右滚动箭头与外部留白独立。 */
+html[data-ani-preset="apple"] .v-tabs.v-tabs--inset {
+    --v-tabs-height: 32px;
+    background: transparent;
+    box-shadow: none;
+}
+
+html[data-ani-preset="apple"] .v-tabs--inset .v-slide-group__container {
+    background-color: var(--apl-fill);
+    border-radius: 10px;
+}
+
+html[data-ani-preset="apple"] .v-tabs--inset .v-tab.v-btn {
+    isolation: isolate;
+    min-width: max-content;
+    padding-inline: 12px;
+    color: var(--apl-secondary);
+    font-size: var(--apl-label);
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+html[data-ani-preset="apple"] .v-tabs--inset .v-tab.v-btn.v-tab--selected {
+    color: var(--apl-text);
+    font-weight: 600;
+}
+
+html[data-ani-preset="apple"] .v-tabs--inset .v-tab::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--apl-segment);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 13%), 0 0 0 .5px rgb(0 0 0 / 5%);
+    opacity: 0;
+}
+html[data-ani-preset="apple"] .v-tabs--inset .v-tab--selected::before { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+    html[data-ani-preset="apple"] .v-tabs--inset .v-tab::before { transition: opacity 140ms ease-out; }
+}
+
+html[data-ani-preset="apple"] .v-tabs--inset :is(.v-slide-group__prev, .v-slide-group__next) {
+    min-width: 36px;
+    flex-basis: 36px;
+    color: var(--apl-secondary);
+}
+
+/* 轻量状态标签和进度。数字采用等宽数字，避免下载进度变化时反复跳动。 */
+html[data-ani-preset="apple"] .v-chip {
+    border-radius: 8px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    letter-spacing: normal;
+}
+
+html[data-ani-preset="apple"] .v-chip.v-chip--size-x-small {
+    border-radius: 6px;
+    padding-inline: 6px;
+    font-size: var(--apl-footnote);
+}
+
+html[data-ani-preset="apple"] .v-chip.v-chip--link {
+    border-radius: 999px;
+}
+
+html[data-ani-preset="apple"] .v-progress-linear {
+    transition-timing-function: var(--apl-ease);
+}
+
+html[data-ani-preset="apple"] .v-progress-linear__determinate {
+    border-radius: inherit;
+}
+
+/* 表头保留固定定位所需的不透明底色，行高、列宽、横向滚动由每个表格决定。 */
+html[data-ani-preset="apple"] .v-table {
+    font-size: var(--apl-label);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+}
+
+html[data-ani-preset="apple"] .v-table > .v-table__wrapper > table > thead > tr > th {
+    color: var(--apl-secondary);
+    background-color: var(--apl-grouped);
+    border-bottom-color: var(--apl-separator);
+    font-size: var(--apl-caption);
+    font-weight: 600;
+    letter-spacing: normal;
+}
+
+html[data-ani-preset="apple"] .v-table > .v-table__wrapper > table > tbody > tr:not(:last-child) > td {
+    border-bottom-color: var(--apl-separator);
+}
+
+html[data-ani-preset="apple"] .v-data-table-footer {
+    color: var(--apl-secondary);
+    font-size: var(--apl-caption);
+}
+
+/* 下拉框在列表和浮层之间另有一层 v-sheet。只给浮层一层阴影，避免菜单嵌套阴影。 */
+html[data-ani-preset="apple"] .v-menu > .v-overlay__content:is(.v-select__content, .v-combobox__content),
+html[data-ani-preset="apple"] .v-menu > .v-overlay__content:has(> .v-list:not(.library-menu)) {
+    border-radius: 14px;
+    box-shadow: var(--apl-popover-shadow);
+}
+
+html[data-ani-preset="apple"] .v-menu > .v-overlay__content > .v-sheet,
+html[data-ani-preset="apple"] .v-menu .v-list:not(.library-menu) {
+    background-color: var(--apl-surface);
+    box-shadow: none;
+}
+
+html[data-ani-preset="apple"] .v-menu .v-list:not(.library-menu) {
+    --v-list-prepend-gap: 10px;
+    min-height: 0;
+    padding: 5px;
+    scroll-padding-block: 5px;
+    overscroll-behavior: contain;
+}
+
+html[data-ani-preset="apple"] .v-menu .v-list:not(.library-menu) .v-list-item {
+    border-radius: 9px;
+    padding-inline: 11px;
+    min-height: 36px;
+}
+
+html[data-ani-preset="apple"] .v-menu .v-list:not(.library-menu) :is(.v-list-item--active, .v-list-item[aria-checked="true"]) {
+    background-color: var(--apl-fill);
+    font-weight: 600;
+}
+
+html[data-ani-preset="apple"] .v-menu .v-list-item__overlay { transition-duration: 110ms; }
+html[data-ani-preset="apple"] .v-menu .v-list:not(.library-menu) .v-list-item--active > .v-list-item__overlay {
+    opacity: 0;
+}
+
+html[data-ani-preset="apple"] .v-list:not(.library-menu) .v-list-item-title {
+    font-size: var(--apl-body);
+    line-height: 1.5;
+    letter-spacing: normal;
+}
+
+html[data-ani-preset="apple"] .v-list:not(.library-menu) .v-list-item-subtitle {
+    font-size: var(--apl-caption);
+    line-height: 1.5;
+    letter-spacing: normal;
+    color: var(--apl-secondary);
+    opacity: 1;
+}
+
+html[data-ani-preset="apple"] .v-menu .v-list:not(.library-menu) .v-list-item-title {
+    font-size: var(--apl-label);
+    font-weight: inherit;
+}
+
+/* 选择来源、长插件名和操作说明都需要在菜单里读全。 */
+html[data-ani-preset="apple"] .v-menu .v-list:not(.library-menu) :is(.v-list-item-title, .v-list-item-subtitle) {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+html[data-ani-preset="apple"] .v-menu .v-list:not(.library-menu) .v-list-item:has(.v-list-item-subtitle) {
+    padding-block: 7px;
+}
+html[data-ani-preset="apple"] .v-menu .v-list-subheader {
+    color: var(--apl-secondary);
+    font-size: var(--apl-caption);
+    padding-inline: 11px;
+    letter-spacing: normal;
+}
+
+/* 图标保留语义色，长提示用正文色。snackbar-host 使用可堆叠的 v-alert。 */
+html[data-ani-preset="apple"] .v-alert.v-alert--variant-tonal {
+    border-radius: 12px;
+    background-color: var(--apl-surface);
+}
+
+html[data-ani-preset="apple"] .v-alert--variant-tonal .v-alert__underlay {
+    opacity: .08;
+}
+
+html[data-ani-preset="apple"] .v-alert--variant-tonal .v-alert__content {
+    color: var(--apl-text);
+    font-size: var(--apl-label);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+html[data-ani-preset="apple"] .v-alert .v-alert__prepend {
+    margin-inline-end: 10px;
+}
+
+html[data-ani-preset="apple"] .v-alert .v-alert__prepend > .v-icon {
+    font-size: 1.25rem;
+    width: 1em;
+    height: 1em;
+}
+
+/* 留出可点击的底栏与弹窗操作区，只让关闭按钮接收点击。 */
+html[data-ani-preset="apple"] .snackbar-host {
+    bottom: max(16px + env(safe-area-inset-bottom, 0px), var(--ani-page-bottom));
+}
+html[data-ani-preset="apple"]:has(.v-dialog.v-overlay--active) .snackbar-host {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+html[data-ani-preset="apple"] .snackbar-host > .v-alert:not(.slide-y-reverse-transition-leave-active) .v-alert__close {
+    pointer-events: auto;
+}
+html[data-ani-preset="apple"] .snackbar-host > .v-alert {
+    pointer-events: none;
+    align-items: center;
+    border-radius: 16px;
+    box-shadow: var(--apl-popover-shadow) !important;
+}
+
+html[data-ani-preset="apple"] .snackbar-host > .v-alert .v-alert__underlay {
+    opacity: .025;
+}
+
+html[data-ani-preset="apple"] .snackbar-host > .v-alert :is(.v-alert__prepend, .v-alert__close) {
+    align-self: center;
+}
+
+html[data-ani-preset="apple"] .snackbar-host > .v-alert .v-alert__close {
+    color: var(--apl-secondary);
+}
+
+@media (hover: hover) {
+    html[data-ani-preset="apple"] .v-field:not(.v-field--focused, .v-field--error, .v-field--disabled):hover {
+        --apl-field-edge: var(--apl-separator);
+    }
+
+    html[data-ani-preset="apple"] .v-tabs--inset .v-tab.v-btn:not(.v-tab--selected):hover {
+        color: var(--apl-text);
+        background: var(--apl-fill);
+    }
+
+    html[data-ani-preset="apple"] .v-data-table__tr--clickable:hover {
+        background-color: var(--apl-fill);
+    }
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+    /* 移动 Safari 聚焦时不放大；保持内容、图标和后缀对齐。 */
+    html[data-ani-preset="apple"] .v-field:is(.v-field--variant-solo, .v-field--variant-solo-filled) {
+        font-size: max(16px, 1rem);
+    }
+
+    html[data-ani-preset="apple"] .v-tabs.v-tabs--inset {
+        --v-tabs-height: 40px;
+    }
+
+    html[data-ani-preset="apple"] .v-tabs--inset .v-tab.v-btn {
+        padding-inline: 8px;
+    }
+
+    html[data-ani-preset="apple"] .v-menu .v-list:not(.library-menu) .v-list-item {
+        min-height: 44px;
+    }
+
+    html[data-ani-preset="apple"] .v-btn--size-default:not(.v-btn--icon, .v-tab) {
+        min-height: 40px;
+        padding-inline: 12px;
+    }
+
+    html[data-ani-preset="apple"] .v-chip.v-chip--link {
+        min-height: 34px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* 去掉跑动动画后仍然保留可见的等待状态。 */
+    html[data-ani-preset="apple"] .v-progress-linear__indeterminate .long {
+        animation: none;
+        inset-inline: 0;
+        mask-image: repeating-linear-gradient(90deg, black 0 6px, transparent 6px 10px);
+        opacity: .55;
+    }
+    html[data-ani-preset="apple"] .v-progress-linear__indeterminate .short { display: none; }
+    html[data-ani-preset="apple"] .v-progress-circular--indeterminate :is(svg, .v-progress-circular__overlay) {
+        animation: none;
+    }
+    html[data-ani-preset="apple"] .v-progress-circular--indeterminate .v-progress-circular__overlay { stroke-dasharray: 78, 126; }
+}
+
+@media (prefers-contrast: more) {
+    html[data-ani-preset="apple"] .v-field:not(.v-field--focused, .v-field--error) {
+        --apl-field-edge: var(--apl-secondary);
+    }
+
+    html[data-ani-preset="apple"] :is(.v-switch__track, .v-tabs--inset .v-tab--selected) {
+        outline: 1px solid var(--apl-text);
+    }
+}
+
+@media (forced-colors: active) {
+    html[data-ani-preset="apple"] {
+        --apl-check-ink: Canvas;
+    }
+
+    html[data-ani-preset="apple"] :is(.v-field, .v-switch__track, .v-slider-thumb__surface, .v-tab--selected) {
+        border: 1px solid ButtonText;
+    }
+
+    html[data-ani-preset="apple"] .v-switch.v-switch--inset .v-switch__thumb {
+        background-color: ButtonText;
+    }
+
+    html[data-ani-preset="apple"] .v-field.v-field--focused {
+        outline: 2px solid Highlight;
+    }
+}
+
+/* 通用主题的 blur(0px) 也可能触发独立合成。重复卡片、菜单和表单均使用不透明底色。 */
+html[data-ani-preset="apple"] :is(.v-main, .v-menu, .v-dialog) :is(.v-card, .v-toolbar, .v-alert) {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+html[data-ani-preset="apple"] button.apl-show-remaining {
+    display: block;
+    margin: 18px auto;
+    min-height: 44px;
+    padding: 8px 18px;
+    font-size: var(--apl-label);
+    color: var(--apl-accent);
+    border-radius: 24px;
+    background: var(--apl-fill);
+}

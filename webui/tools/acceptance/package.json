@@ -1,0 +1,16 @@
+{
+  "name": "tahoe-webui-browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "node serve.mjs",
+    "test": "node isolated/upgrade.mjs --store"
+  },
+  "dependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.62.1"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
+}

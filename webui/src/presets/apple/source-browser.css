@@ -1,0 +1,496 @@
+/* Apple 预设预加载。:root 使样式优先于异步加载的公共组件 scoped 规则。 */
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card:is(.apl-source, .apl-source-detail, .apl-source-match) > .v-card-title {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
+    padding: 10px 62px;
+    text-align: center;
+}
+
+:root .apl-source > .v-card-title > .v-spacer { display: none; }
+:root .apl-source .apl-source-back { position: absolute; inset-inline-start: 4px; }
+:root .apl-source :is(.tile-title, .poster-title), :root .apl-source-detail .detail-title {
+    text-wrap: balance;
+    line-break: strict;
+    word-break: auto-phrase;
+    overflow-wrap: anywhere;
+}
+
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) .v-card.apl-source {
+    --v-card-height: min(810px, 86dvh);
+    height: var(--v-card-height);
+}
+
+:root :is(.apl-source, .apl-source-detail, .apl-source-match) .detail-empty {
+    padding: clamp(24px, 7dvh, 66px) 6px;
+    color: var(--apl-secondary);
+    font-size: var(--apl-label);
+}
+:root .apl-source .detail-empty > .v-icon { margin-bottom: 10px; color: var(--apl-tertiary); }
+:root :is(.apl-source, .apl-source-detail) .detail-empty .v-btn { margin-top: 6px; }
+:root .apl-source-detail .groups-load {
+    gap: 12px;
+    align-items: center;
+    color: var(--apl-secondary);
+    font-size: var(--apl-label);
+}
+
+:root :is(.apl-source, .apl-source-detail) > .basket {
+    flex: none;
+    padding: 12px var(--apl-sheet-gutter);
+    border-color: var(--apl-separator);
+    background: var(--apl-sheet-bar);
+    font-variant-numeric: tabular-nums;
+}
+:root .apl-choice-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    color: var(--apl-accent);
+    text-align: start;
+    font-weight: 550;
+    font-size: var(--apl-label);
+    line-height: 1.4;
+}
+:root .apl-choice-summary small {
+    display: block;
+    color: var(--apl-secondary);
+    font-weight: 400;
+    font-size: var(--apl-footnote);
+}
+
+/* 搜索与提交放在同一输入框。窄屏将季度、显示方式一起移到下一行。 */
+:root .apl-source > .toolbar {
+    flex: none;
+    gap: 12px;
+    padding-block: 2px 14px;
+}
+
+:root .apl-source .tool-search { flex: 1 1 0; }
+:root .apl-source .tool-season { flex: 0 0 148px; min-width: 0; }
+:root .apl-source .tool-search .v-field { padding-inline: 12px 5px; }
+:root .apl-source .tool-search .v-field__prepend-inner .v-icon { font-size: 20px; }
+:root .apl-source .apl-source-submit {
+    min-height: 40px;
+    min-width: 46px;
+    padding-inline: 8px;
+    color: var(--apl-accent);
+    font-size: var(--apl-label);
+    font-weight: 550;
+    white-space: nowrap;
+}
+:root .apl-source .apl-source-submit:disabled { opacity: .5; }
+:root .apl-source .view-switch { height: 40px; border-radius: 11px; }
+:root .apl-source .view-switch-thumb { border-radius: 8px; }
+:root .apl-source .view-switch-btn > span { display: none; }
+:root .apl-source .view-switch-btn {
+    min-height: 0;
+    min-width: 44px;
+    padding-inline: 10px;
+    border-radius: 8px;
+    color: var(--apl-secondary);
+}
+:root .apl-source .weekbar { flex: none; }
+:root .apl-source .apl-source-count {
+    margin-inline-start: 6px;
+    color: var(--apl-secondary);
+    font-size: var(--apl-footnote);
+    font-variant-numeric: tabular-nums;
+}
+:root .apl-source .apl-source-day {
+    margin: 0 var(--apl-sheet-gutter) 12px;
+    color: var(--apl-secondary);
+    font-size: var(--apl-caption);
+}
+
+/* 与主页的海报架一致，只在封面上做圆角和投影。 */
+:root .apl-source .poster-grid {
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 20px;
+}
+:root .apl-source :is(.poster-card, .poster-skeleton) {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+:root .apl-source .poster-card {
+    overflow: clip;
+    overflow-clip-margin: 7px;
+    min-width: 0;
+}
+:root .apl-source :is(.poster-btn, .poster-media, .poster-skeleton-img) { border-radius: 13px; }
+:root .apl-source :is(.poster-media, .poster-skeleton-img) {
+    aspect-ratio: 7 / 10;
+    box-shadow: 0 2px 7px #00000013;
+}
+:root .apl-source .poster-card.has-basket .poster-media { outline: 3px solid var(--apl-accent); outline-offset: -3px; }
+
+/* 同一行可以既已订阅又已选。订阅记录固定在封面底部，位置、图形和文字都与本轮选择不同。 */
+:root .apl-subscribed, :root .apl-source .score, :root .apl-source-detail .detail-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--apl-secondary);
+    font-size: var(--apl-caption);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    white-space: nowrap;
+}
+:root .apl-subscribed { flex: none; }
+:root .apl-source .poster-subscribed, :root .apl-source .poster-pill {
+    gap: 3px;
+    min-height: 22px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgb(21 21 24 / 74%);
+    color: #fff;
+    font-size: var(--apl-footnote);
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
+    line-height: 1.4;
+    pointer-events: none;
+}
+:root .apl-source .poster-subscribed { position: absolute; inset: auto auto 8px 8px; }
+:root .apl-source .poster-pill--picked { background: var(--apl-button); }
+:root .apl-source .poster-pill--score { gap: 4px; }
+:root .apl-source .poster-btn:active .poster-media { opacity: .8; }
+:root .apl-source .poster-media { transition: opacity 130ms var(--apl-ease); }
+:root .apl-source :is(.poster-info, .poster-skeleton-info) { padding: 10px 0 0; }
+html[data-ani-preset="apple"] .v-dialog .apl-source .poster-title {
+    min-height: 0;
+    font-size: var(--apl-body);
+    line-height: 1.4;
+}
+
+/* 列表与海报都进入字幕组详情，列表行只显示番剧信息和已选状态。 */
+:root .apl-source .grid { gap: 0; grid-template-columns: minmax(0, 1fr); }
+:root .apl-source .grid > .tile {
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+}
+:root .apl-source .grid > .tile + .tile { border-top: 1px solid var(--apl-separator); }
+:root .apl-source .grid > .tile > .tile-head { padding: 12px 4px; border-radius: 10px; }
+:root .apl-source .cover { width: 54px; height: 77px; border-radius: 8px; }
+:root .apl-source .tile-title { font-size: var(--apl-body); line-height: 1.5; }
+:root .apl-source .tile-sub { font-size: var(--apl-caption); }
+:root .apl-source .tile-picked-badge, :root .apl-source-detail .detail-picked {
+    background: none;
+    padding: 0;
+    color: var(--apl-accent);
+    font-size: var(--apl-caption);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+:root .apl-source .chev { color: var(--apl-tertiary); }
+:root .apl-source .grid .tile-head:active { background: var(--apl-fill); }
+
+/* 长番名和海报随内容一起滚动，始终能返回列表或确认选择。 */
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card.apl-source-detail > .v-card-title,
+:root .apl-source-detail > .basket {
+    position: sticky;
+    z-index: 2;
+    background: var(--apl-surface);
+}
+:root .apl-source-detail > .v-card-title { top: 0; border-bottom: 1px solid var(--apl-separator); }
+:root .apl-source-detail > .v-card-title > .v-btn { position: absolute; inset-inline-start: 4px; }
+:root .apl-source-detail > .basket { bottom: 0; }
+:root .apl-source-detail { scroll-padding-block: 64px 72px; }
+:root .apl-source-detail > .v-card-title { flex: none; }
+:root .apl-source-detail .detail-head {
+    align-items: center;
+    flex: none;
+    gap: 16px;
+    padding: var(--apl-sheet-gap) var(--apl-sheet-gutter);
+}
+:root .apl-source-detail .detail-cover { width: 64px; height: 92px; border-radius: 10px; }
+:root .apl-source-detail .detail-title { font-size: 1.0625rem; line-height: 1.45; }
+:root .apl-source-detail .detail-meta { gap: 6px; }
+:root .apl-source-detail .detail-link {
+    color: var(--apl-accent);
+    font-size: var(--apl-caption);
+    margin-inline: 0;
+    white-space: normal;
+}
+:root .apl-source-detail .detail-score { padding: 0; font-size: var(--apl-caption); background: transparent; }
+:root .apl-source-detail .detail-body { flex: 1 0 auto; }
+:root :is(.apl-source-detail, .apl-source-match) > .v-card-text { background-color: var(--apl-grouped); }
+:root .apl-group-filter {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+:root .apl-group-filter > .v-input { min-width: 0; }
+:root .apl-group-filter > span {
+    flex: none;
+    color: var(--apl-secondary);
+    font-size: var(--apl-caption);
+    font-variant-numeric: tabular-nums;
+}
+:root .apl-source-note {
+    margin: 0 4px 10px;
+    color: var(--apl-secondary);
+    font-size: var(--apl-caption);
+    line-height: 1.5;
+}
+
+:root .apl-source-detail .detail-groups,
+:root .apl-source-match .v-radio-group {
+    border-radius: 13px;
+    background: var(--apl-surface);
+}
+:root .apl-source-detail .detail-groups > div + div,
+:root .apl-source-match .v-radio + .v-radio {
+    margin: 0;
+    border-top: 1px solid var(--apl-separator);
+}
+:root .apl-source-detail .detail-groups > div {
+    transition: background-color var(--m-dur) var(--apl-ease);
+}
+:root .apl-source-detail .detail-groups > div:first-child { border-radius: 13px 13px 0 0; }
+:root .apl-source-detail .detail-groups > div:last-child { border-end-start-radius: 13px; border-end-end-radius: 13px; }
+:root .apl-source-detail .detail-groups > .is-picked {
+    background: color-mix(in srgb, var(--apl-accent) 6%, transparent);
+}
+:root .apl-source-detail .group {
+    gap: 10px;
+    padding: 12px 16px 12px 6px;
+    border-radius: 0;
+}
+:root .apl-source-detail .group:hover { background: transparent; }
+:root .apl-group-check {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+}
+:root .apl-group-check input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+:root .apl-group-check span {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--apl-tertiary);
+    border-radius: 6px;
+    pointer-events: none;
+    transition: background-color var(--m-dur) var(--apl-ease), border-color var(--m-dur) var(--apl-ease);
+}
+:root .apl-group-check input:focus-visible + span { outline: 2px solid var(--apl-accent); outline-offset: 3px; }
+:root .apl-group-check input:checked + span {
+    border-color: var(--apl-button);
+    color: #fff;
+    background: var(--apl-button);
+}
+:root .apl-source-detail .group-title { flex-wrap: wrap; }
+:root .apl-source-detail .group-name {
+    font-size: var(--apl-body);
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+:root .apl-source-detail .group-meta { overflow-wrap: anywhere; }
+:root .apl-source-detail .apl-choice-version {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-align: start;
+    min-height: 36px;
+    font-size: var(--apl-label);
+    color: var(--apl-accent);
+    overflow-wrap: anywhere;
+}
+:root .apl-source-detail .group-sub {
+    color: var(--apl-secondary);
+    font-size: var(--apl-caption);
+    margin-top: 4px;
+    line-height: 1.45;
+}
+:root .apl-source-detail .apl-source-recent {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: 4px;
+    min-height: 44px;
+    color: var(--apl-secondary);
+    font-size: var(--apl-label);
+}
+:root .apl-source-detail .apl-source-recent .v-icon {
+    transition: transform var(--apl-reveal) var(--apl-settle);
+}
+:root .apl-source-detail .apl-source-recent[aria-expanded="true"] .v-icon { transform: rotate(180deg); }
+:root .apl-source-detail .apl-source-recent[aria-expanded="true"] { color: var(--apl-accent); }
+:root .apl-source-detail .res { margin: 0 16px 0 62px; padding: 0; border: 0; }
+:root .apl-source-detail .res-row { padding-block: 12px; border-top: 1px solid var(--apl-separator); }
+:root .apl-source-detail .res-title { display: block; font-size: var(--apl-label); line-height: 1.55; }
+:root .apl-source-detail .res-sub { margin-top: 4px; color: var(--apl-secondary); font-size: var(--apl-footnote); }
+
+/* 保留原生单选组的键盘操作和焦点，让标签填满整行，选中标记放在右侧。 */
+:root .apl-source-match .v-radio {
+    flex: none;
+    flex-direction: row-reverse;
+    margin-inline: 0;
+    padding-inline: 16px 8px;
+    min-height: 52px;
+}
+:root .apl-source-match .v-radio:not(.v-selection-control--dirty) .v-icon { visibility: hidden; }
+html[data-ani-preset="apple"] .apl-source-match .v-radio .v-label {
+    flex: 1;
+    min-width: 0;
+    padding-block: 14px;
+    height: auto;
+    color: var(--apl-text);
+    font-size: var(--apl-body);
+    overflow-wrap: anywhere;
+}
+:root .apl-source-match .v-selection-control--dirty .v-label { font-weight: 600; }
+:root .apl-source-match .v-radio-group + .apl-source-note { margin-block: 10px 0; }
+:root .apl-source-match .apl-source-conflict {
+    margin-inline: 4px;
+    color: var(--apl-danger);
+    font-size: var(--apl-label);
+}
+:root .apl-source-review .review-show { background: var(--apl-surface); border-radius: 13px; }
+:root .apl-source-review .review-show + .review-show { margin-top: 14px; }
+:root .apl-source-review h3 {
+    padding: 13px 16px 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+:root .apl-source-review .review-choice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px;
+    padding-inline-end: 6px;
+    margin-inline-start: 16px;
+    border-top: 1px solid var(--apl-separator);
+}
+:root .apl-source-review .review-version {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-block: 10px;
+    gap: 2px 8px;
+    text-align: start;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+:root .apl-source-review strong { font-weight: 550; font-size: var(--apl-body); }
+:root .apl-source-review .review-version > span { color: var(--apl-secondary); font-size: var(--apl-caption); }
+:root .apl-source-review .review-version > .v-icon {
+    grid-area: 1 / 2 / 3;
+    color: var(--apl-tertiary);
+}
+:root .apl-source-review .remove-choice {
+    width: 44px;
+    height: 44px;
+    color: var(--apl-secondary);
+}
+
+@media (hover: hover) {
+    :root .apl-source .grid > .tile:hover { background-color: var(--apl-grouped); }
+    :root .apl-source-detail .apl-source-recent:hover,
+    :root .apl-source .apl-source-submit:enabled:hover { text-decoration: underline; }
+    :root .apl-source-review .review-version:hover, :root .apl-source-detail .apl-choice-version:hover { color: var(--apl-accent); }
+    :root .apl-source-review .remove-choice:hover { color: var(--apl-danger); }
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+    :root :is(.apl-source, .apl-source-detail) .v-input .v-field { --v-input-control-height: 44px; }
+    :root :is(.apl-source, .apl-source-detail) .v-field input { font-size: max(16px, 1rem); }
+    :root .apl-source .view-switch { height: 48px; padding-block: 2px; }
+    :root .apl-source .apl-source-submit, :root .apl-source-detail :is(.apl-choice-version, .detail-link),
+    :root :is(.apl-source, .apl-source-detail, .apl-source-match) .v-btn { min-height: 44px; }
+    :root .apl-source .poster-grid { gap: 18px 14px; }
+}
+
+@media (max-width: 620px) {
+    :root .apl-source > .toolbar { gap: 10px; padding-bottom: 12px; }
+    :root .apl-source > .toolbar:has(.tool-season) .tool-search { flex-basis: 100%; }
+    :root .apl-source .tool-season { flex: 1 1 0; }
+    :root .apl-source .apl-source-count { display: none; }
+    html[data-ani-preset="apple"] .apl-source .weekbar .v-tab.v-btn { padding-inline: 4px; }
+}
+
+@media (max-width: 560px) {
+    :root .apl-source-detail .group {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        gap: 4px 6px;
+        padding: 14px 12px 14px 4px;
+    }
+    :root .apl-source-detail .group-meta { grid-column: 2 / -1; }
+    :root .apl-source-detail .group > .v-btn { grid-column: 3; grid-row: 2; }
+    :root .apl-source-detail .group:has(.apl-source-recent) { padding-bottom: 4px; }
+    :root .apl-source-detail .apl-source-recent { grid-column: 2; grid-row: 2; justify-self: start; }
+    :root .apl-source-detail .group:not(:has(> .v-btn)) .apl-source-recent { grid-column-end: -1; }
+    :root .apl-source-detail .res { margin-inline: 16px; }
+    :root .apl-source-detail .res-row { flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    :root .apl-source-detail .res-meta { flex-basis: 100%; }
+}
+
+@media (max-width: 460px) {
+    :root .apl-source .toolbar:not(:has(.tool-season)) .tool-search { flex-basis: 100%; }
+    :root .apl-source .toolbar:not(:has(.tool-season)) .view-switch { flex: 1; }
+    :root .apl-source .toolbar:not(:has(.tool-season)) .view-switch-btn > span { display: inline; }
+}
+
+@media (max-width: 420px) {
+    :root .apl-source .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :root :is(.apl-source, .apl-source-detail) .basket { gap: 4px; padding: 8px 12px; }
+    html[data-ani-preset="apple"] :is(.apl-source, .apl-source-detail) .basket .v-btn { padding-inline: 9px; }
+    :root .apl-source-detail .detail-head { gap: 12px; }
+    :root .apl-source-detail .detail-cover { width: 54px; height: 77px; }
+    :root .apl-source .poster-pill { padding-inline: 5px; }
+    :root .apl-source .poster-pill--score { right: 6px; top: 6px; }
+    :root .apl-source .poster-badges-left { left: 6px; top: 6px; }
+}
+
+/* 横屏或键盘弹出后允许筛选栏随内容滚出，避免高于剩余可用高度。 */
+@media (max-height: 500px) {
+    html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card.apl-source > .v-card-title {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background-color: var(--apl-surface);
+    }
+    html[data-ani-preset="apple"] .v-dialog .v-card.apl-source > .body {
+        flex: 1 0 auto;
+        overflow-y: visible;
+    }
+    :root .apl-source > .basket { position: sticky; bottom: 0; z-index: 2; }
+    :root .apl-source { scroll-padding-block: 64px 72px; }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :root .apl-source .poster-subscribed, :root .apl-source .poster-pill--score { background: #18181a; }
+}
+@media (forced-colors: active) {
+    :root .apl-source .poster-subscribed, :root .apl-source .poster-pill { border: 1px solid ButtonText; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    :root .apl-source .poster-pill--picked, :root .apl-source .tile-picked-badge,
+    :root .apl-source-detail .detail-picked { animation: apl-fade 180ms var(--apl-settle); }
+    :root .apl-source .view-fade-enter-active {
+        transition: opacity 165ms var(--apl-settle), transform 180ms var(--apl-settle);
+    }
+    :root .apl-source .view-fade-leave-active { transition: opacity 95ms ease-out; pointer-events: none; }
+    :root .apl-source .view-fade-leave-to { transform: none; }
+}
