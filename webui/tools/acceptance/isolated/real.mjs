@@ -211,11 +211,23 @@ try {
     const reboot = menu.getByRole('menuitem', { name: '重启服务', exact: true })
     await reboot.hover()
     assert(await reboot.evaluate((el) => el === document.activeElement))
-    await click(reboot)
+    // PluginDialog 在入场结束时聚焦取消。核对第一个获得焦点的按钮，不能只在固定延时后抽样。
+    await page.evaluate(() => {
+      document.addEventListener('focusin', function firstButton(event) {
+        if (!event.target.matches('.plugin-dialog button')) return
+        document.removeEventListener('focusin', firstButton)
+        event.target.closest('.plugin-dialog').dataset.firstButton =
+          event.target.matches('.plugin-cancel') ? 'cancel' : 'other'
+      })
+    })
+    await reboot.click()
     await modal.waitFor()
+    await modal.locator('.plugin-cancel:focus').waitFor({ timeout: 1600 })
+    assert.equal(await modal.locator('.plugin-dialog').getAttribute('data-first-button'), 'cancel')
     assert(await b('取消').evaluate((el) => el === document.activeElement))
     await page.keyboard.press('Escape')
-    await wait()
+    await modal.waitFor({ state: 'hidden' })
+    await avatar.and(page.locator(':focus')).waitFor({ timeout: 1600 })
     assert(await avatar.evaluate((el) => el === document.activeElement))
     note('Account checkmark, pointer selection and cancelled restart returned to avatar')
     assert.ok(!requests.some((row) => ['plugins/delete', 'service/stop', 'service/restart'].includes(row[1])))
