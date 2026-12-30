@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Segments from './Segments.vue'
+import GlassLayer from './glass/GlassLayer.vue'
 import ChoiceMenu from './ChoiceMenu.vue'
 import CoverImage from './CoverImage.vue'
 import {computed, nextTick, ref, useId, watch} from 'vue'
@@ -133,6 +134,7 @@ function submitRss() {
 
 <template>
   <v-card class="ani-add-card" @keydown.esc="escapeLookup">
+    <GlassLayer kind="sheet" :radius="28"/>
     <header class="sheet-header">
       <button v-if="lookup" class="text-action back" type="button" aria-label="返回其它 RSS" @click="toggleLookup(false)">
         <SymbolIcon name="chevron-left" :size="18"/>返回
@@ -155,7 +157,7 @@ function submitRss() {
         <h3 :id="uid + '-sources'">选择番剧来源</h3>
         <div class="rows">
           <button v-for="s in sources" :key="s.id" type="button" aria-haspopup="dialog" class="browse row" @click="browse($event, s.id)">
-            <span class="badge"><SymbolIcon :name="details[s.id].icon" :size="21"/></span>
+            <span class="badge" :data-source="s.id"><SymbolIcon :name="details[s.id].icon" :size="21"/></span>
             <span class="copy">
               <strong>{{ s.name }}</strong>
               <span class="secondary">{{ details[s.id].hint }}</span>

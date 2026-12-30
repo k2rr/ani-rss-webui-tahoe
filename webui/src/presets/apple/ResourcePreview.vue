@@ -193,7 +193,7 @@ useReturnFocus(() => confirmDeletion.value)
               :disabled="!!busy || loading" @click="toggleSelect">{{ selecting ? '完成' : '选择' }}</button>
     </header>
 
-    <div class="resource-scroll" ref="scroll">
+    <div class="resource-scroll" ref="scroll" role="region" tabindex="0" aria-label="订阅信息与匹配文件">
       <section class="overview" aria-label="订阅信息">
         <div class="art">
           <CoverImage v-if="image" :src="image" @error="coverFailed = true"/>

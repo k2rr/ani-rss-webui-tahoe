@@ -261,7 +261,7 @@ async function scenario(browser, width, mode) {
         data.warm.push(sample)
         await page.waitForTimeout(150)
       }
-      data.pointer = await pointers(page, cdp, subs ? '.toolbar.lg-tools' : '.apl-pref-head', mode, mobile)
+      data.pointer = await pointers(page, cdp, subs ? '.toolbar.lg-tools' : '.apl-pref-navigation', mode, mobile)
       await cdp.send('LayerTree.enable')
       await page.evaluate(() => scrollTo({top: 740, behavior: 'instant'}))
       await page.waitForTimeout(350)

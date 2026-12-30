@@ -190,20 +190,25 @@ html[data-ani-preset="apple"] .v-dialog .apl-source .poster-title {
 :root .apl-source .chev { color: var(--apl-tertiary); }
 :root .apl-source .grid .tile-head:active { background: var(--apl-fill); }
 
-/* 长番名和海报随内容一起滚动，始终能返回列表或确认选择。 */
-html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card.apl-source-detail > .v-card-title,
-:root .apl-source-detail > .basket {
-    position: sticky;
-    z-index: 2;
-    background: var(--apl-surface);
+/* 海报、长番名、字幕组和展开的文件共用一个滚动区。标题和操作栏独立，轨道不再贯穿窗口。 */
+:root .apl-source-detail > .v-card-title {
+    flex: none;
+    border-bottom: 1px solid var(--apl-separator);
 }
-:root .apl-source-detail > .v-card-title { top: 0; border-bottom: 1px solid var(--apl-separator); }
 :root .apl-source-detail > .v-card-title > .v-btn { position: absolute; inset-inline-start: 4px; }
-:root .apl-source-detail > .basket { bottom: 0; }
-:root .apl-source-detail { scroll-padding-block: 64px 72px; }
-:root .apl-source-detail > .v-card-title { flex: none; }
+:root .apl-source-detail > .detail-scroll {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-padding-block: var(--apl-sheet-gap);
+    background: var(--apl-grouped);
+}
+:root .apl-source-detail > .detail-scroll:focus-visible {
+    outline: var(--apl-focus-ring);
+    outline-offset: -3px;
+}
 :root .apl-source-detail .detail-head {
     align-items: center;
+    background: var(--apl-surface);
     flex: none;
     gap: 16px;
     padding: var(--apl-sheet-gap) var(--apl-sheet-gutter);
@@ -218,8 +223,16 @@ html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card.apl-sour
     white-space: normal;
 }
 :root .apl-source-detail .detail-score { padding: 0; font-size: var(--apl-caption); background: transparent; }
-:root .apl-source-detail .detail-body { flex: 1 0 auto; }
-:root :is(.apl-source-detail, .apl-source-match) > .v-card-text { background-color: var(--apl-grouped); }
+html[data-ani-preset="apple"] .apl-source-detail .detail-body {
+    flex: 1 0 auto;
+    min-height: 0;
+    padding: var(--apl-sheet-gap) var(--apl-sheet-gutter);
+    font: inherit;
+    line-height: 1.6;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+}
+:root .apl-source-match > .v-card-text { background-color: var(--apl-grouped); }
 :root .apl-group-filter {
     display: flex;
     gap: 12px;

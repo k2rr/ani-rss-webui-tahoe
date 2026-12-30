@@ -32,7 +32,7 @@ globalThis.fetch = async (input, init) => {
     assert.equal(init?.mode, 'same-origin')
     assert.equal(init?.cache, 'no-store')
     assert.equal(init?.redirect, 'error')
-    assert.equal(init?.referrerPolicy, 'no-referrer')
+    assert.equal(init?.referrerPolicy, 'strict-origin')
     assert.equal(new Headers(init?.headers).get('Authorization'), token)
     calls.push(JSON.parse(String(init?.body)))
     return respond(init!.signal!)

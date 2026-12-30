@@ -19,6 +19,8 @@ const props = defineProps<{
   source: 'file' | 'magnet'
   magnet?: ResolvedMagnet
   active: boolean
+  downloader: string
+  readingTool: boolean
   locked: boolean
   busy: string
   results: BgmInfo[]
@@ -27,6 +29,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   source: [value: 'file' | 'magnet']
   magnet: [value?: ResolvedMagnet]
+  recheck: []
   file: [value: File | null]
   search: []
   pick: [value: BgmInfo]
@@ -116,6 +119,7 @@ watch(() => props.subject, () => {
       <button type="button" :aria-pressed="source === 'magnet'" @click="emit('source', 'magnet')">磁力链接</button>
     </Segments>
     <MagnetInput v-if="source === 'magnet'" :active="active" :locked="locked" :result="magnet"
+                 :downloader="downloader" :reading-tool="readingTool" @recheck="emit('recheck')"
                  @change="emit('magnet', $event)" @choose-file="chooseFile"/>
     <div v-else class="line">
       <input ref="filePicker" hidden type="file" accept=".torrent" @change="fileChanged"/>
@@ -164,8 +168,7 @@ watch(() => props.subject, () => {
       </div>
     </div>
   </div>
-  <p v-if="!ready || !hasTorrent" class="tip">{{ hasTorrent ? '选择 Bangumi 条目后即可预览。' :
-    source === 'magnet' ? (ready ? '取得种子信息后即可预览。' : '可以先选择 Bangumi 条目。') :
+  <p v-if="(!ready || !hasTorrent) && (source === 'file' || hasTorrent)" class="tip">{{ hasTorrent ? '选择 Bangumi 条目后即可预览。' :
     ready ? '选择种子文件后即可预览。' : '选择种子和 Bangumi 条目后即可预览。' }}合集下载仅支持 qBittorrent。</p>
 
   <template v-if="ready && !searching">

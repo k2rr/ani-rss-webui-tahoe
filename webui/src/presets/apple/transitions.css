@@ -102,6 +102,6 @@ html[data-ani-preset="apple"] .v-menu:not(.v-overlay--active) >
     .apl-forward { animation: apl-forward 265ms var(--apl-settle); }
     .apl-back { animation: apl-back 230ms var(--apl-settle); }
     @keyframes apl-fade { from { opacity: .45; } }
-    @keyframes apl-forward { from { opacity: .35; transform: translateX(28px); } }
+    @keyframes apl-forward { from { opacity: .35; transform: translateX(var(--apl-forward-offset, 28px)); } }
     @keyframes apl-back { from { opacity: .35; transform: translateX(-22px); } }
 }

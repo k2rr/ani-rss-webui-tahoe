@@ -3,6 +3,7 @@
 @import './source-browser.css';
 @import './transitions.css';
 @import './glass/material.css';
+@import './glass/sheets.css';
 
 /* 放在 html 上，登录页、侧栏与挂在 body 下的菜单和对话框共用同一套排印。 */
 html[data-ani-preset="apple"] {

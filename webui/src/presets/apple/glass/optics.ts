@@ -1,4 +1,4 @@
-type Optics = {radius: number; rim: number; depth: number}
+type Optics = {radius: number; rim: number; depth: number; backdropOnly?: boolean}
 type Mode = 'native' | 'image' | 'plain'
 type Lens = {key: string; svg: SVGSVGElement; url: string; users: number}
 
@@ -139,7 +139,7 @@ export function mountLens(el: HTMLElement, options: Optics, onMode?: (mode: Mode
   }
 
   apply()
-  if (typeof ResizeObserver !== 'undefined' && typeof SVGFEDisplacementMapElement !== 'undefined' &&
+  if ((native || !options.backdropOnly) && typeof ResizeObserver !== 'undefined' && typeof SVGFEDisplacementMapElement !== 'undefined' &&
     CSS.supports('filter', 'url(#lens)') && [options.radius, options.rim, options.depth].every(Number.isFinite) &&
     options.radius >= 0 && options.rim > 0 && options.depth > 0) {
     observer = new ResizeObserver(([entry]) => {

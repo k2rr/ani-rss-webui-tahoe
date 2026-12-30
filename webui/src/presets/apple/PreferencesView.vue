@@ -18,6 +18,7 @@ import SettingSection from '@/components/settings/SettingSection.vue'
 import PreferencesNav from './PreferencesNav.vue'
 import AccountMenu from './AccountMenu.vue'
 import AppleSymbol from './Symbol.vue'
+import {preferenceIcons, preferenceSummaries} from './preferenceInfo'
 import './preferences.css'
 
 const AboutSettings = __DISTRIBUTION__ ? defineAsyncComponent(() => import('./ReleaseAbout.vue'))
@@ -50,6 +51,32 @@ const sections = computed(() => preferenceSections(props.downloadSections))
 const nav = ref<InstanceType<typeof PreferencesNav>>()
 const header = ref<HTMLElement>()
 const headHeight = ref(0)
+const largeTitle = ref<HTMLElement>()
+const detailTitle = ref<HTMLElement>()
+const inlineTitle = ref(false)
+const detail = computed(() => compact.value && !indexOnly.value)
+const icon = computed(() => preferenceIcons[props.tab])
+const stickyText = computed(() => detail.value ? current.value?.label : '设置')
+
+// 标题随文档滚走，仅在跨过上边缘时交接。避免逐帧量尺寸，浏览器返回及分屏也会重新定位。
+watch([largeTitle, detailTitle, detail, headHeight], ([large, small, nested, height], _, cleanup) => {
+  const target = nested ? small : large
+  if (!target) {
+    inlineTitle.value = false
+    return
+  }
+  const inset = nested ? height : 0
+  let watching = true
+  const titleObserver = new IntersectionObserver(entries => {
+    const entry = entries[entries.length - 1]
+    if (watching && target.isConnected) inlineTitle.value = entry.boundingClientRect.bottom <= inset + .5
+  }, {rootMargin: '-' + inset + 'px 0px 0px 0px', threshold: [0, .01]})
+  titleObserver.observe(target)
+  cleanup(() => {
+    watching = false
+    titleObserver.disconnect()
+  })
+}, {flush: 'post'})
 const locked = computed(() => store.loading || store.saving)
 const busy = computed(() => locked.value || !!props.testing || !store.loaded)
 const canJump = computed(() => !indexOnly.value && store.loaded && sections.value[props.tab]?.length > 1)
@@ -70,7 +97,7 @@ const actions: Record<string, {label: string; busy: string; run: () => void}> = 
 
 function titleFor(section: SectionDef) {
   const title = headings[section.title] || section.title
-  return compact.value && title === current.value?.label ? '' : title
+  return title === current.value?.label ? '' : title
 }
 
 let active = true
@@ -186,48 +213,58 @@ defineExpose({showTarget})
 </script>
 
 <template>
-  <div class="apl-page apl-prefs" :class="{'is-detail': compact && !indexOnly}"
-       :style="headHeight ? {'--pref-top': (headHeight + 14) + 'px'} : undefined">
-    <header ref="header" class="apl-page-head apl-pref-head">
-      <button v-if="compact && !indexOnly" class="apl-pref-back" type="button" @click="backToIndex">
-        <AppleSymbol name="chevron-left" size="24"/>设置
-      </button>
-      <div class="apl-pref-heading">
-        <h1 v-if="!compact || indexOnly">设置</h1>
-        <h1 v-else-if="!canJump">{{ current?.label }}</h1>
-        <component :is="compact ? 'h1' : 'div'" v-if="canJump">
-          <v-menu location="bottom start" content-class="lg-popover" max-height="min(70dvh, 460px)">
-            <template #activator="{props: menuProps}">
-              <button v-bind="menuProps" class="apl-pref-jump" type="button" :aria-label="current?.label + '，跳转到分组'">
-                {{ current?.label }}<AppleSymbol name="chevron-down" size="15"/>
-              </button>
-            </template>
-            <v-list class="apl-pref-jump-menu" aria-label="设置分组">
-              <v-list-item v-for="s in sections[tab]" :key="s.title" :title="titleFor(s)" @click="showTarget(tab, s.title)"/>
-            </v-list>
-            <GlassLayer kind="menu" :radius="18"/>
-          </v-menu>
-        </component>
+  <div class="apl-page apl-prefs" :class="{'is-detail': detail, 'is-index': indexOnly, 'has-inline-title': inlineTitle}"
+       :style="headHeight ? {'--pref-top': (headHeight + 12) + 'px', '--pref-bar': headHeight + 'px'} : undefined">
+    <header ref="header" class="apl-pref-head">
+      <div v-if="detail || canJump" class="apl-pref-navigation pref-controls">
+        <GlassLayer kind="bar" :radius="24"/>
+        <button v-if="detail" class="apl-pref-back" type="button" aria-label="返回设置" @click="backToIndex">
+          <AppleSymbol name="chevron-left" size="21"/><span v-if="!canJump" class="pref-word">设置</span>
+        </button>
+        <v-menu v-if="canJump" location="bottom start" content-class="lg-popover" max-height="min(70dvh, 460px)">
+          <template #activator="{props: menuProps}">
+            <button v-bind="menuProps" class="apl-pref-jump" type="button" :title="current?.label + '，跳转到分组'"
+                    :aria-label="current?.label + '，跳转到分组'">
+              <AppleSymbol name="list" :size="19"/>
+              <template v-if="!compact">分组<AppleSymbol name="chevron-down" :size="13"/></template>
+            </button>
+          </template>
+          <v-list class="apl-pref-jump-menu" aria-label="设置分组">
+            <v-list-item v-for="s in sections[tab]" :key="s.title" :title="titleFor(s) || s.title" @click="showTarget(tab, s.title)"/>
+          </v-list>
+          <GlassLayer kind="menu" :radius="18"/>
+        </v-menu>
       </div>
-      <AccountMenu v-if="indexOnly && width <= 760"/>
+      <span class="apl-pref-inline" aria-hidden="true">{{ stickyText }}</span>
+      <div v-if="indexOnly && width <= 760" class="apl-pref-avatar"><AccountMenu/></div>
       <div v-if="editable" class="apl-pref-save">
         <span v-if="dirty.length && !compact" class="apl-pref-changes" role="status" :title="dirtyText">
           {{ dirty.length === 1 ? dirtyText + '未保存' : dirty.length + ' 个分类未保存' }}
         </span>
-        <button type="button" :disabled="busy" class="apl-pref-cancel"
-                :aria-label="dirty.length ? (compact ? '还原所有未保存的改动' : '放弃改动，重新读取所有分类')
-                                          : (compact ? '重读服务器设置' : '重新读取服务器设置')" @click="emit('discard')">
-          <v-progress-circular v-if="store.loading && !store.saving" indeterminate size="18" width="2" aria-label="读取设置中"/>
-          <template v-else>{{ dirty.length ? (compact ? '还原' : '放弃改动') : (compact ? '重读' : '重新读取') }}</template>
-        </button>
-        <button type="button" :class="compact ? 'apl-pref-done' : 'apl-primary'"
-                aria-label="保存全部服务器设置" :disabled="busy || !dirty.length" @click="emit('save')">
-          <v-progress-circular v-if="store.saving" indeterminate size="18" width="2" aria-label="保存中"/>
-          <template v-else>{{ compact ? '保存' : '保存全部' }}</template>
-        </button>
+        <div class="pref-controls">
+          <GlassLayer kind="bar" :radius="24"/>
+          <button type="button" :disabled="busy" class="apl-pref-cancel"
+                  :aria-label="dirty.length ? (compact ? '还原所有未保存的改动' : '放弃改动，重新读取所有分类')
+                                            : (compact ? '重读服务器设置' : '重新读取服务器设置')" @click="emit('discard')">
+            <v-progress-circular v-if="store.loading && !store.saving" indeterminate size="18" width="2" aria-label="读取设置中"/>
+            <AppleSymbol v-else-if="compact && !dirty.length" name="refresh" :size="19"/>
+            <template v-else>
+              <span class="pref-word">{{ dirty.length ? (compact ? '还原' : '放弃改动') : '重新读取' }}</span>
+              <AppleSymbol v-if="compact" class="pref-glyph" name="refresh" :size="19"/>
+            </template>
+          </button>
+          <button type="button" :class="compact ? 'apl-pref-done' : 'apl-primary'"
+                  aria-label="保存全部服务器设置" :disabled="busy || !dirty.length" @click="emit('save')">
+            <v-progress-circular v-if="store.saving" indeterminate size="18" width="2" aria-label="保存中"/>
+            <template v-else>
+              <span class="pref-word">{{ compact ? '保存' : '保存全部' }}</span>
+              <AppleSymbol v-if="compact" class="pref-glyph" name="check" :size="20"/>
+            </template>
+          </button>
+        </div>
       </div>
-      <GlassLayer kind="bar" :radius="22" class="lg-prefs-head"/>
     </header>
+    <h1 v-if="!detail" ref="largeTitle" class="apl-pref-large">设置</h1>
 
     <div class="apl-pref-layout">
       <PreferencesNav ref="nav" v-show="!compact || indexOnly" :class="{'apl-back': back}" :dirty="dirty" :tabs="tabs" :tab="tab" :sections="sections"
@@ -236,6 +273,15 @@ defineExpose({showTarget})
       <div v-if="!indexOnly" :key="tab" ref="pane" class="apl-pref-pane" tabindex="-1" :inert="locked && !!store.savedConfig" :aria-busy="locked"
            @focusin.capture="settlePicker"
            :class="compact ? 'apl-forward' : 'apl-fade-in'" role="region" :aria-label="current?.label">
+        <div v-if="icon" class="apl-pref-intro">
+          <span class="apl-pref-icon" :style="{'--tile-color': icon.color}">
+            <AppleSymbol :name="icon.icon" :filled="icon.filled" :size="compact ? 36 : 29"/>
+          </span>
+          <div>
+            <component :is="compact ? 'h1' : 'h2'" ref="detailTitle">{{ current?.label }}</component>
+            <p>{{ preferenceSummaries[tab] }}</p>
+          </div>
+        </div>
         <PluginSettings v-if="tab === 'plugin'"/>
         <AboutSettings v-else-if="tab === 'about'"/>
         <div v-else-if="!store.loaded && !(store.saving && store.savedConfig)" class="apl-pref-loading">

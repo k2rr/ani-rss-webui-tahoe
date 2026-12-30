@@ -52,6 +52,15 @@ async function run(browser, engine, width) {
   const switcher = page.getByRole('switch', {name: '动态玻璃'})
   const visibleMode = value => page.waitForSelector(value ? 'html[data-tahoe-glass="' + value + '"]' :
     'html:not([data-tahoe-glass]):not([data-tahoe-motion])', {state: 'attached'})
+  // 根节点状态和文字样式都要就绪。只读取 data-tahoe-motion 不能区分减少动态和实色显示。
+  async function checkDescription(mode, motion, description) {
+    await page.waitForSelector('html[data-tahoe-glass="' + mode + '"][data-tahoe-motion="' + motion + '"]')
+    const caption = page.locator('.glass-description')
+    await caption.locator('.glass-' + description).waitFor({state: 'visible'})
+    await waitPaint(page)
+    assert.deepEqual(await caption.locator('span:visible').evaluateAll(items => items.map(item => item.className)),
+      ['glass-' + description])
+  }
   const visit = async (path, ready) => {
     await page.goto(new URL('#/' + path, base).href)
     await page.locator('.demo-note').first().waitFor({state: 'attached'})
@@ -124,17 +133,14 @@ async function run(browser, engine, width) {
     }
     checks.push('旧皮肤独立、深浅与系统外观')
     await page.emulateMedia({reducedMotion: 'reduce'})
-    await page.waitForSelector('html[data-tahoe-motion=reduced]')
-    assert.ok(await page.locator('.glass-still').isVisible())
-    assert.equal(await page.locator('.glass-regular').isVisible(), false)
-    await page.locator('.apl-pref-head').hover()
+    await checkDescription('on', 'reduced', 'still')
+    await page.locator('.apl-pref-navigation').hover()
     assert.equal(await page.locator('.lg-layer[data-lit]').count(), 0)
     await page.emulateMedia({reducedMotion: 'no-preference', contrast: 'more'})
-    await visibleMode('solid')
-    assert.ok(await page.locator('.glass-solid').isVisible())
+    await checkDescription('solid', 'reduced', 'solid')
     assert.equal(await page.locator(layers).count(), 0)
     await page.emulateMedia({contrast: 'no-preference'})
-    await visibleMode('on')
+    await checkDescription('on', 'full', 'regular')
     if (engine === 'chromium') {
       const media = await context.newCDPSession(page)
       await media.send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-transparency', value: 'reduce'}]})

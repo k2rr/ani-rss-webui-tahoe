@@ -6,6 +6,7 @@ import BANGUMI from './bangumi.json'
 import type {Ani} from '@shared/types'
 import {setToken} from '@shared/http'
 import {parseMagnet} from '@shared/magnet'
+import {resolverFilename, resolverId} from '@shared/magnetSetup'
 
 /**
  * 演示模式：把 fetch 换成一个只认识 api/ 的假服务端。
@@ -45,6 +46,13 @@ function cover(name: string): Response {
 const NOOP_HINT = '演示模式：改动不会保存'
 
 export function installDemo(): void {
+    // 仅限演示构建。可直接复验单装、重启及连接异常，不改动宿主配置。
+    const demo = new URLSearchParams(location.search)
+    const resolver = demo.get('resolver')
+    const glass = demo.get('glass')
+    if (glass === 'on' || glass === 'off') {
+        try { localStorage.setItem('ani-webui-tahoe-liquid-glass', String(glass === 'on')) } catch { /* 受限浏览器 */ }
+    }
     const real = globalThis.fetch.bind(globalThis)
     let started = 0
     let draftId = 0
@@ -85,7 +93,7 @@ export function installDemo(): void {
             case 'api/listAni':
                 return ok(listAni())
             case 'api/config':
-                return ok(CONFIG)
+                return ok(resolver === 'other' ? {...CONFIG, downloadToolType: 'Transmission'} : CONFIG)
             case 'api/meBgm':
                 return ok({id: 1, nickname: '演示用户', username: 'demo'})
             case 'api/rate':
@@ -118,6 +126,8 @@ export function installDemo(): void {
             case 'api/downloadTools':
                 return ok(['qBittorrent', 'Transmission', 'Aria2', 'Gopeed'])
             case 'api/downloadPlugins':
+                if (resolver === 'failed') return new Response('', {status: 502})
+                if (resolver === 'missing' || resolver === 'installed') return ok([{id: 'Gopeed', name: 'Gopeed'}])
                 return ok([{id: 'CollectionMagnet', name: '合集磁力解析'}, {id: 'Gopeed', name: 'Gopeed', params: {fields: [
                     {key: 'host', label: '服务地址', placeholder: 'http://server:9999'},
                     {key: 'key', label: '访问令牌', type: 'password'},
@@ -141,6 +151,10 @@ export function installDemo(): void {
                     Object.assign(catalog.plugins[1], __DISTRIBUTION__, {installedVersion: __DISTRIBUTION__.version})
                 }
                 const other = sources.find(s => s.enabled)
+                if (resolver === 'installed') return ok({...catalog, plugins: [...catalog.plugins, {
+                    name: '合集磁力解析', type: 'download', id: resolverId, filename: resolverFilename,
+                    installed: true, installedVersion: '1.0.1', compatible: true, tags: ['本地'],
+                }]})
                 return ok({...catalog, plugins: catalog.plugins.map((p, index) => index === 1 && __DISTRIBUTION__ ? p : ({
                     ...p, sourceName: index === 2 && other ? other.name : '官方源', thirdParty: !!(index === 2 && other),
                 }))})
@@ -200,6 +214,8 @@ export function installDemo(): void {
             /* 合集：预览和字幕组识别。走 default 的话回的是一句字符串，
                预览窗里 v-for 会把它按字符铺开 —— 演示站上那一窗就是一列乱码 */
             case 'api/collection-magnet/metadata': {
+                if (resolver === 'old') return Response.json({code: 422, data: {issue: 'unsupported'}})
+                if (resolver === 'missing' || resolver === 'installed') return new Response('', {status: 404})
                 const body = JSON.parse(String(init?.body ?? '{}'))
                 if (body.check) return ok({state: 'clear'})
                 const link = parseMagnet(body.source)

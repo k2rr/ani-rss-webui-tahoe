@@ -23,6 +23,63 @@ html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card {
     overscroll-behavior: contain;
 }
 
+/* 常驻滚动条在元素自己的圆角之外绘制。让外框裁边、承载阴影，卡片仍可在矮屏兜底滚动。
+   clip 不建立新的滚动区，也不接管焦点、滚轮、触控和系统轨道点击。 */
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content:has(> .v-card) {
+    border-radius: var(--apl-window-radius, var(--apl-radius));
+    overflow: hidden;
+    overflow: clip;
+    box-shadow: var(--apl-sheet-shadow);
+}
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content:has(> .v-card) > .v-card {
+    border-radius: inherit;
+    box-shadow: none;
+}
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content:has(> :is(
+    .ani-batch-card, .ani-edit-card, .resource-sheet, .notification-editor, .collection-card:not(.needs-subject)
+)) { --apl-window-radius: 24px; }
+
+/* 不设置宽度，跟随平台的叠加/常驻偏好，保留常驻时的完整抓取面积。 */
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+    html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card {
+        scrollbar-color: color-mix(in srgb, var(--apl-text) 36%, transparent) transparent;
+    }
+}
+
+/* 源列表没有底部操作时，从正文已有的下内边距中留出轨道末端，滑块能完整到达底端。
+   有已选项时，操作栏自身就是收口。原生滚动条的宽度与命中区域保持不变。 */
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content
+    > :is(.ani-add-card, .apl-source, .apl-source-detail):not(:has(> .basket))::after {
+    content: "";
+    flex: 0 0 16px;
+}
+/* 末端沿用所在滚动区的底色。入口本身是透明的，叠加列表遮罩会多出一条横带。 */
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content
+    > .apl-source::after { background-color: var(--apl-sheet-scrim, transparent); }
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content
+    > .apl-source-detail::after { background-color: var(--apl-sheet-scrim, var(--apl-grouped)); }
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content
+    > .v-card:is(.ani-add-card, .apl-source, .apl-source-detail):not(:has(> .basket))
+    :is(.scroll-area, .body, .detail-body).v-card-text {
+    padding-block-end: max(4px, var(--apl-sheet-gap) - 16px);
+}
+
+/* 视频和订阅预览的文件列表也保留原生轨道。预览进入多选后，由固定操作栏承接底边。 */
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) .play-detail > .episode-scroll {
+    margin-bottom: 14px;
+    padding-bottom: 4px;
+}
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) .resource-sheet:not(:has(> .selection)) > .resource-scroll {
+    margin-bottom: 12px;
+}
+html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) .resource-sheet:not(:has(> .selection)) .results {
+    padding-bottom: 0;
+}
+html[data-ani-preset="apple"] .v-dialog :is(.episode-scroll, .resource-scroll):focus-visible {
+    outline: var(--apl-focus-ring);
+    outline-offset: -3px;
+}
+
 /* Vuetify 默认把初始焦点交给外层容器，内描边随卡片圆角走，全屏时也不会裁掉。 */
 html[data-ani-preset="apple"] .v-dialog > .v-overlay__content:focus-visible > .v-card {
     outline: var(--apl-focus-ring);
@@ -202,7 +259,6 @@ html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay_
     :is(.ani-batch-card, .ani-edit-card) {
     flex: none;
     height: min(45.5rem, var(--apl-sheet-height));
-    border-radius: 24px;
 }
 html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content >
     .ani-batch-card:has(> .queue-bar) {
@@ -284,13 +340,13 @@ html[data-ani-preset="apple"] .apl-editor-actions .v-btn.bg-primary {
 @media (max-width: 600px) {
     /* 简短的选择停靠在底部，多步骤编辑使用全屏，避免挤压可滚动的正文。 */
     html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content:has(> :is(.ani-add-card, .apl-source-match)) {
+        --apl-window-radius: 24px 24px 0 0;
         align-self: flex-end;
         width: 100%;
         max-width: 100% !important;
         max-height: calc(100dvh - max(14px, env(safe-area-inset-top)) - env(keyboard-inset-height, 0px));
     }
     html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > :is(.ani-add-card, .apl-source-match) {
-        border-radius: 24px 24px 0 0;
         padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     html[data-ani-preset="apple"] .v-dialog .v-card .v-card-actions.apl-editor-actions { padding-block: 9px; gap: 4px; }
@@ -437,5 +493,4 @@ html[data-ani-preset="apple"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay_
     flex: none;
     height: min(704px, var(--apl-sheet-height));
     max-height: var(--apl-sheet-height);
-    border-radius: 24px;
 }

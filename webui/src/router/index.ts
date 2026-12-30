@@ -77,7 +77,10 @@ export const bgmReturn = captureBgm(getBaseUrl())
 const router = createRouter({
     history: createWebHashHistory(),
 
-    scrollBehavior(to, _from, savedPosition) {
+    scrollBehavior(to, from, savedPosition) {
+        // 设置的分类共享路由名。跨分类时从说明开始，前进和后退仍尊重浏览器记录的位置。
+        if (__PRESET__ === 'apple' && to.name === 'settings' && from.name === 'settings' && to.params.tab !== from.params.tab)
+            return savedPosition ?? {top: 0}
         return savedPosition ?? {top: scrollTops.get(String(to.name)) ?? 0}
     },
 

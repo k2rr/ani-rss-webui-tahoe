@@ -1,0 +1,99 @@
+/* 添加订阅是一块连续的窗口材质。等光学层就绪后再让出原底色，按组分明暗，不给每行叠滤镜。 */
+html[data-tahoe-glass="on"] .v-dialog > .v-overlay__content:has(> .v-card > [data-glass="sheet"]) {
+    --apl-window-radius: 26px;
+    --apl-sheet-shadow: 0 0 0 .5px #17294324, 0 4px 14px #13223f16, 0 24px 64px -12px #16233b61;
+    --apl-secondary: #424953;
+    --apl-tertiary: #536072;
+    --apl-accent: #0055ad;
+    --apl-sheet-row: rgb(255 255 255 / 56%);
+    --apl-sheet-field: rgb(255 255 255 / 61%);
+    --apl-sheet-icon: linear-gradient(165deg, #fff, #f4f7fccc);
+    --apl-sheet-scrim: rgb(249 250 253 / 50%);
+    --apl-sheet-stroke: inset 0 0 0 .5px #44547425, inset 0 1px 0 #ffffff75;
+    --apl-sheet-bar: rgb(250 252 255 / 32%);
+}
+html[data-tahoe-glass="on"][data-ani-mode="dark"] .v-dialog > .v-overlay__content:has(> .v-card > [data-glass="sheet"]) {
+    --apl-sheet-shadow: 0 0 0 .5px #0004, 0 8px 18px #0002, 0 24px 68px -8px #0009;
+    --apl-secondary: #d1d6df;
+    --apl-tertiary: #c1c9d4;
+    --apl-accent: #83c4ff;
+    --apl-sheet-row: rgb(255 255 255 / 8%);
+    --apl-sheet-field: rgb(12 16 23 / 38%);
+    --apl-sheet-icon: linear-gradient(165deg, #666f7b88, #41495599);
+    --apl-sheet-scrim: rgb(22 24 30 / 48%);
+    --apl-sheet-stroke: inset 0 0 0 .5px #e7ecfa21, inset 0 1px 0 #ffffff0c;
+    --apl-sheet-bar: rgb(36 38 43 / 42%);
+}
+html[data-tahoe-glass="on"] .v-dialog > .v-overlay__content > .v-card:has(> [data-glass="sheet"]) {
+    position: relative;
+    isolation: isolate;
+    --ani-card-alpha: 0;
+}
+/* 辅助显示切成实色时只换材质，原位保留控件和焦点，避免手指下方的目标移动。 */
+html[data-tahoe-glass] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content:has(> .ani-add-card) {
+    --apl-window-radius: 28px;
+}
+html[data-tahoe-glass="solid"] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content:has(> :is(
+    .apl-source, .apl-source-detail, .apl-source-match, .ani-batch-card
+)) { --apl-window-radius: 26px; }
+html[data-tahoe-glass="on"] .v-card:has(> [data-glass="sheet"]) > :not([data-glass]) { --ani-card-alpha: 1; }
+html[data-tahoe-glass="on"] .ani-add-card .rows {
+    border-radius: 18px;
+    background: var(--apl-sheet-row);
+    box-shadow: var(--apl-sheet-stroke);
+}
+html[data-tahoe-glass="on"] .ani-add-card :is(.field, .select .choice-trigger):not([aria-invalid="true"]) {
+    background: var(--apl-sheet-field);
+}
+html[data-tahoe-glass="on"] .ani-add-card :is(.field, .select .choice-trigger):not(:focus, [aria-invalid="true"]) {
+    box-shadow: var(--apl-sheet-stroke);
+}
+html[data-tahoe-glass="on"] .ani-add-card .methods {
+    background: rgb(73 89 115 / 12%);
+}
+html[data-tahoe-glass="on"][data-ani-mode="dark"] .ani-add-card .methods { background: rgb(0 0 0 / 22%); }
+html[data-tahoe-glass="on"] .ani-add-card .badge {
+    background: var(--apl-sheet-icon);
+    box-shadow: var(--apl-sheet-stroke), 0 1px 3px #18223d0e;
+    color: var(--apl-accent);
+    border-radius: 12px;
+}
+html[data-tahoe-glass="on"] .ani-add-card .badge[data-source="mikan"] { color: #b64819; }
+html[data-tahoe-glass="on"] .ani-add-card .badge[data-source="garden"] { color: #007365; }
+html[data-tahoe-glass="on"][data-ani-mode="dark"] .ani-add-card .badge[data-source="mikan"] { color: #ffbd86; }
+html[data-tahoe-glass="on"][data-ani-mode="dark"] .ani-add-card .badge[data-source="garden"] { color: #86e0cf; }
+html[data-tahoe-glass="on"] .ani-add-card .close::before {
+    background: var(--apl-sheet-row);
+    box-shadow: var(--apl-sheet-stroke);
+}
+
+/* 海报网格与长列表的阅读区更厚。全屏浏览保留实底，背后的订阅海报不会透到新一层。 */
+html[data-tahoe-glass="on"] .v-dialog > .v-overlay__content > .v-card:has(> [data-glass="sheet"])
+    > :is(.body, .detail-scroll, .v-card-text:not(.scroll-area, .apl-embedded)) {
+    background-color: var(--apl-sheet-scrim);
+}
+html[data-tahoe-glass="on"] .apl-source-detail:has(> [data-glass="sheet"]) .detail-head {
+    background: transparent;
+}
+html[data-tahoe-glass="on"] .v-card:has(> [data-glass="sheet"]) :is(.detail-groups, .v-radio-group, .review-list) {
+    background-color: var(--apl-sheet-row);
+    box-shadow: var(--apl-sheet-stroke);
+}
+/* 底部短面板留出一圈空气，圆角随窗口走。安全区在面板外扣一次。 */
+@media (max-width: 600px) {
+    html[data-tahoe-glass] .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content:has(> :is(.ani-add-card, .apl-source-match)) {
+        --apl-lift: max(10px, env(safe-area-inset-bottom, 0px));
+        --apl-sheet-gutter: clamp(14px, 4.1vw, 20px);
+        --apl-side: max(9px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+        width: calc(100% - 2 * var(--apl-side));
+        margin-bottom: calc(var(--apl-lift) + env(keyboard-inset-height, 0px));
+        max-height: calc(100dvh - max(14px, env(safe-area-inset-top, 0px)) - var(--apl-lift) - env(keyboard-inset-height, 0px));
+    }
+    html[data-tahoe-glass] .v-dialog > .v-overlay__content > :is(.ani-add-card, .apl-source-match) {
+        padding-bottom: 0;
+    }
+}
+/* 不支持背景滤镜时也始终有一层能遮住正文的底色。 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html[data-tahoe-glass="on"] .v-card > [data-glass="sheet"] { background: var(--apl-surface); }
+}

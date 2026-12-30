@@ -92,7 +92,7 @@ watch(() => props.failure, failure => {
       <h2>{{ currentSrc ? '选集' : '播放详情' }}</h2>
       <button type="button" aria-label="关闭视频列表" @click="emit('close')"><SymbolIcon name="close" :size="21"/></button>
     </header>
-    <div ref="scroll" class="episode-scroll" :aria-busy="loading">
+    <div ref="scroll" class="episode-scroll" role="region" tabindex="0" aria-label="剧集与文件" :aria-busy="loading">
       <div v-if="failure" class="message" role="alert">
         <strong>{{ detail ? '刷新失败，仍显示上次的列表' : '未能读取视频列表' }}</strong>
         <p>{{ failure }}</p>

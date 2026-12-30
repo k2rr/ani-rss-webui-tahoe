@@ -277,7 +277,9 @@ async function postPrivate<T>(path: string, body: unknown, signal: AbortSignal):
     const headers = authHeaders()
     const res = await fetch(toApiUrl(path), {
         method: 'POST', mode: 'same-origin', redirect: 'error', cache: 'no-store',
-        referrerPolicy: 'no-referrer', signal, body: JSON.stringify(body),
+        // 同源 POST 若完全省去来源，WebKit 会发出 Origin: null，严格校验来源的反代会拒绝。
+        // 只允许本站来源，Referer 不携带页面路径、查询串或片段。
+        referrerPolicy: 'strict-origin', signal, body: JSON.stringify(body),
         headers: {...headers, 'Content-Type': 'application/json'},
     })
     signal.throwIfAborted()

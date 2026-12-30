@@ -152,7 +152,7 @@ function onKey(event: KeyboardEvent) {
             <SymbolIcon name="ellipsis" :size="20"/>
           </button>
         </LibraryMenu>
-        <button type="button" class="apl-primary" :disabled="working" aria-label="添加订阅" @click="s.adding.value = true">
+        <button type="button" class="apl-primary" :disabled="working" aria-label="添加订阅" @click="s.openAdd">
           <SymbolIcon name="plus" :size="17"/><span>添加订阅</span>
         </button>
         <GlassLayer kind="bar" :radius="999"/>
@@ -205,7 +205,7 @@ function onKey(event: KeyboardEvent) {
       <h2>{{ ani.filtering ? '没有匹配的订阅' : '暂无订阅' }}</h2>
       <p>{{ ani.filtering ? '试试其他关键词、放送月份或订阅状态。' : '添加第一部番剧，开始追番。' }}</p>
       <button v-if="ani.filtering" type="button" class="text-action" @click="clearFilters">清除筛选</button>
-      <button v-else type="button" class="apl-primary" @click="s.adding.value = true">
+      <button v-else type="button" class="apl-primary" @click="s.openAdd">
         <SymbolIcon name="plus" :size="16"/>添加订阅
       </button>
     </div>

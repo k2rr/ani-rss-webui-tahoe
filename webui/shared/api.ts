@@ -53,6 +53,12 @@ function filePart(file: File): FormData {
  */
 type LegacyConfig = Config & {bgmImage?: string}
 
+/** 独立读取已保存的下载器，既不写入设置草稿，也不将其它配置交给合集表单。 */
+export async function currentDownloadTool(signal: AbortSignal) {
+    const type = (await http.postPrivate<Config>('api/config', {}, signal))?.downloadToolType
+    return typeof type === 'string' ? type.trim() : ''
+}
+
 export async function getConfig() {
     const c = await http.post<LegacyConfig>('api/config')
     // 3.2.25 以下回的是老键，统一成新键给界面用（见下面 setConfig 的说明）
@@ -106,7 +112,9 @@ export const testIpWhitelist = () => http.post<void>('api/testIpWhitelist')
 /* ==================== 插件（4.0 起） ==================== */
 
 /** 插件市场列表与本地已安装状态。老后端 404，用 postQuiet 探测 */
-export const plugins = (refresh = false) => http.postQuiet<PluginSource>(q('api/plugins', {refresh}))
+export const plugins = (refresh = false, signal?: AbortSignal) => signal
+    ? http.postPrivate<PluginSource>(q('api/plugins', {refresh}), {}, signal)
+    : http.postQuiet<PluginSource>(q('api/plugins', {refresh}))
 /** 安装或更新插件 */
 export const installPlugin = (plugin: PluginInfo) => http.post<void>('api/plugins/install', plugin)
 /** 一键更新所有存在新版本的已安装插件 */

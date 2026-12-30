@@ -113,24 +113,6 @@ html[data-tahoe-glass="on"] .apl-shell .lg-batch {
     border-radius: 18px;
     box-shadow: var(--lg-float);
 }
-/* 系统切换透明度或对比度时，设置页和已打开的选单维持原来的位置。 */
-html[data-tahoe-glass] .apl-prefs .apl-pref-head {
-    isolation: isolate;
-    top: 6px;
-    border-radius: 22px;
-    padding-inline: 16px 9px;
-    box-shadow: var(--lg-shadow, none);
-}
-html[data-tahoe-glass="on"] .apl-prefs .apl-pref-head::before { content: none; }
-@media (max-width: 960px) {
-    html[data-tahoe-glass] .apl-prefs .apl-pref-head {
-        margin-inline: -9px;
-        padding-inline: 12px;
-    }
-    html[data-tahoe-glass] .apl-prefs.is-detail .apl-pref-head {
-        margin-top: calc(-10px - env(safe-area-inset-top, 0px));
-    }
-}
 /* 只有玻璃真正挂到菜单后才撤掉底色，连首次打开、切换系统偏好也不露底。 */
 html[data-tahoe-glass="on"] .v-menu > .lg-options.v-overlay__content:has(> .lg-layer) {
     isolation: isolate;
@@ -237,15 +219,6 @@ html[data-tahoe-glass="solid"] .apl-shell .lg-media {
     background: #28282b;
     outline: 1px solid #fff8;
 }
-html[data-tahoe-glass="solid"] .apl-prefs .apl-pref-head::before {
-    inset-inline: 0;
-    border-radius: inherit;
-    background: var(--pref-background);
-    outline: 1px solid var(--apl-separator);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-}
-
 /* 开关沿用原生输入的焦点与命中区，滑块按下后沿轨道方向略微延展。 */
 html[data-tahoe-glass="on"] .v-switch.v-switch--inset .v-switch__thumb {
     background: linear-gradient(165deg, #fff 20%, #f2f4f8 93%);

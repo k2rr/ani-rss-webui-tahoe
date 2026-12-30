@@ -53,6 +53,7 @@ const ui = useUiStore()
 const aniStore = useAniStore()
 const {mobile, fullscreen} = useSheetDisplay()
 const apple = __PRESET__ === 'apple'
+const GlassLayer = __PRESET__ === 'apple' ? defineAsyncComponent(() => import('@/presets/apple/glass/GlassLayer.vue')) : null
 const Poster = __PRESET__ === 'apple' ? defineAsyncComponent(() => import('@/presets/apple/CoverImage.vue')) : 'img'
 
 /* ── 归一后的模型 ── */
@@ -727,6 +728,7 @@ function clearSearch() {
       :aria-label="apple ? meta.name + ' 番剧列表' : undefined"
       scrollable>
     <v-card class="browser" :class="{'apl-source': apple}">
+      <GlassLayer v-if="GlassLayer && !fullscreen" kind="sheet" :radius="26"/>
       <v-card-title class="d-flex align-center ga-3" :class="{'py-4': !apple}">
         <v-icon v-if="!apple" icon="mdi-calendar-week" size="22"/>
         <span>{{ meta.name }} 番剧列表</span>
@@ -1027,151 +1029,155 @@ function clearSearch() {
       :model-value="!!detailItem"
       :aria-label="apple ? '选择字幕组' : undefined"
       scroll-strategy="none"
-      :scrollable="!apple"
+      scrollable
       @update:model-value="v => { if (!v) closeDetail() }">
     <v-card v-if="shownDetail" class="detail-card" :class="{'apl-source-detail': apple}">
+      <GlassLayer v-if="GlassLayer && !fullscreen" kind="sheet" :radius="26"/>
       <v-card-title v-if="apple">
         <v-btn color="primary" prepend-icon="mdi-chevron-left" variant="text" @click="closeDetail">返回</v-btn>
         选择字幕组
       </v-card-title>
-      <div class="detail-head">
-        <div class="detail-cover">
-          <component :is="Poster" :proxy="apple || undefined"
-              v-if="shownDetail.cover && !brokenCovers[shownDetail.key]"
-              :alt="apple ? '' : shownDetail.title"
-              :src="coverOf(shownDetail.cover)"
-              class="detail-cover-img"
-              decoding="async"
-              @error="brokenCovers[shownDetail.key] = true"/>
-          <div v-else class="cover-ph">
-            <v-icon icon="mdi-television-classic" size="26"/>
-          </div>
-        </div>
-
-        <div class="detail-meta">
-          <div class="detail-title">{{ shownDetail.title }}</div>
-          <div class="detail-badges">
-            <span v-if="shownDetail.score" class="detail-score">
-              <v-icon v-if="apple" icon="mdi-star" size="13"/><template v-else>★</template> {{ shownDetail.score.toFixed(1) }}
-            </span>
-            <span v-if="apple && shownDetail.exists" class="apl-subscribed"><v-icon icon="mdi-check" size="16"/>已订阅</span>
-            <v-chip v-else-if="shownDetail.exists" color="success" size="x-small" variant="tonal">已订阅</v-chip>
-            <span v-if="apple && basketCountOf(shownDetail)" class="detail-picked">已选 {{ basketCountOf(shownDetail) }} 组</span>
-            <v-chip v-else-if="basketCountOf(shownDetail) > 0" color="primary" size="x-small" variant="flat">
-              已选 {{ basketCountOf(shownDetail) }}
-            </v-chip>
-            <a v-if="shownDetail.link" :href="shownDetail.link" class="detail-link touch-link"
-               rel="noopener noreferrer" target="_blank">
-              在 {{ meta.name }} 打开
-              <v-icon icon="mdi-open-in-new" size="13"/>
-            </a>
-          </div>
-        </div>
-
-        <v-btn v-if="!apple" aria-label="关闭" class="detail-close" icon="mdi-close" size="small" variant="text"
-               @click="closeDetail"/>
-      </div>
-
-      <v-divider v-if="!apple"/>
-
-      <v-card-text ref="detailBody" class="detail-body">
-        <template v-if="apple && allGroups.length">
-          <div v-if="allGroups.length > 1" class="apl-group-filter">
-            <v-text-field v-model="groupKeyword" placeholder="筛选字幕组或版本" aria-label="筛选字幕组或版本"
-                          density="compact" clearable flat hide-details prepend-inner-icon="mdi-magnify" variant="solo-filled"/>
-            <span role="status">{{ visibleGroups.length }} 组</span>
-          </div>
-          <p class="apl-source-note">
-            {{ target === 'standby' ? '为当前订阅选择一个或多个备用源。'
-              : preset ? '请选择同一部番剧。第一个字幕组作为主源，其余作为备用源。'
-              : '可勾选多个字幕组。同一部番剧的第一个组作为主源，其余作为备用源。' }}
-          </p>
-          <p v-if="aniStore.loadFailed" role="status" class="apl-source-note">订阅记录载入失败，部分已订阅标记可能缺失。</p>
-        </template>
-        <div v-if="groupLoadingKey === shownDetail.key" class="groups-load" role="status">
-          <v-progress-circular :aria-hidden="apple" aria-label="正在载入字幕组" indeterminate size="24" width="2"/>
-          <span v-if="apple">正在载入字幕组…</span>
-        </div>
-        <div v-else-if="apple && groupFailure === shownDetail.key" class="detail-empty" role="status">
-          <p>暂时无法载入字幕组</p>
-          <small>{{ groupFailureText }}</small>
-          <v-btn color="primary" variant="text" @click="ensureGroups(shownDetail)">重新载入</v-btn>
-        </div>
-        <div v-else-if="!allGroups.length" class="detail-empty" role="status">
-          <p>这部番还没有可用的字幕组 RSS</p>
-          <v-btn v-if="apple" color="primary" variant="text" @click="ensureGroups(shownDetail)">重新载入</v-btn>
-        </div>
-        <div v-else-if="!visibleGroups.length" class="detail-empty" role="status">
-          <p>没有符合条件的字幕组</p>
-          <v-btn color="primary" variant="text" @click="groupKeyword = ''">清除筛选</v-btn>
-        </div>
-        <div v-else class="detail-groups" :class="{'apl-fade-in': apple}">
-          <div v-for="g in visibleGroups" :key="g.rss" :class="{'is-picked': apple && inBasket(g)}">
-            <div class="group">
-              <label v-if="apple" class="apl-group-check">
-                <input type="checkbox" :checked="inBasket(g)" :aria-label="'多选 ' + g.label"
-                       @change="checkGroup($event, shownDetail, g)"/>
-                <span><v-icon v-if="inBasket(g)" icon="mdi-check" size="17"/></span>
-              </label>
-              <v-checkbox-btn v-else :model-value="inBasket(g)" density="compact" @update:model-value="toggleBasket(shownDetail, g)"/>
-              <div class="group-meta">
-                <div class="group-title">
-                  <span class="group-name">{{ g.label }}</span>
-                  <span v-if="apple && subscribedBy(g)" class="apl-subscribed" :title="'已订阅《' + subscribedBy(g) + '》'">
-                    <v-icon icon="mdi-check" size="16"/>已订阅
-                  </span>
-                  <v-chip
-                      v-else-if="subscribedBy(g)" class="group-flag" color="success" size="x-small"
-                      :title="`已订阅：${subscribedBy(g)}`" variant="tonal">
-                    已订阅
-                  </v-chip>
-                </div>
-                <button v-if="apple && inBasket(g)" class="apl-choice-version" type="button" aria-haspopup="dialog"
-                        @click="retainTrigger($event); openMatch(shownDetail, g, true)">
-                  {{ choiceOf(g)?.version }} <v-icon icon="mdi-chevron-right" size="14"/>
-                </button>
-                <div v-else-if="apple && g.tags?.length" class="group-sub">{{ g.tags.join(' · ') }}</div>
-                <div v-if="g.sub" class="group-sub">{{ g.sub }}</div>
-                <div v-if="!apple && g.tags?.length" class="group-tags">
-                  <v-chip v-for="t in g.tags" :key="t" size="x-small" variant="tonal">{{ t }}</v-chip>
-                </div>
-              </div>
-              <v-btn v-if="!apple || !basket.length" color="primary" :prepend-icon="apple ? undefined : 'mdi-plus'"
-                     :size="apple ? 'default' : 'small'" :variant="apple ? 'text' : 'tonal'"
-                     :aria-label="apple ? (preset ? '选择 ' : '添加 ') + g.label : undefined"
-                     :title="subscribedBy(g) ? `已在《${subscribedBy(g)}》中订阅该组` : '选择字幕组和版本'"
-                     @click="retainTrigger($event); openMatch(shownDetail, g)">
-                {{ apple && preset ? '选择' : '添加' }}
-              </v-btn>
-              <button v-if="apple && g.items.length" class="apl-source-recent" type="button"
-                      :aria-label="g.label + ' 最近资源'" :aria-expanded="openRss === g.rss"
-                      @click="openRss = openRss === g.rss ? '' : g.rss">
-                最近资源 <v-icon icon="mdi-chevron-down" size="15"/>
-              </button>
-              <v-btn v-else-if="g.items.length" :icon="openRss === g.rss ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-                     :title="openRss === g.rss ? '收起最近资源' : '看最近资源'" size="small" variant="text"
-                     @click="openRss = openRss === g.rss ? '' : g.rss"/>
+      <div class="detail-scroll" :tabindex="apple ? 0 : undefined"
+           :role="apple ? 'region' : undefined" :aria-label="apple ? '字幕组与最近资源' : undefined">
+        <div class="detail-head">
+          <div class="detail-cover">
+            <component :is="Poster" :proxy="apple || undefined"
+                v-if="shownDetail.cover && !brokenCovers[shownDetail.key]"
+                :alt="apple ? '' : shownDetail.title"
+                :src="coverOf(shownDetail.cover)"
+                class="detail-cover-img"
+                decoding="async"
+                @error="brokenCovers[shownDetail.key] = true"/>
+            <div v-else class="cover-ph">
+              <v-icon icon="mdi-television-classic" size="26"/>
             </div>
-
-            <v-expand-transition>
-              <div v-if="openRss === g.rss" class="res">
-                <div v-for="(r, ri) in g.items" :key="ri" class="res-row">
-                  <div class="res-meta">
-                    <div class="res-title">{{ r.title }}</div>
-                    <div class="res-sub">{{ [r.size, r.time].filter(Boolean).join(' · ') }}</div>
-                  </div>
-                  <v-btn v-if="r.magnet" :icon="apple ? 'mdi-content-copy' : 'mdi-magnet'" :size="apple ? 'default' : 'x-small'"
-                         :aria-label="'复制磁力链接 ' + r.title" title="复制磁力链接"
-                         variant="text" @click="copyMagnet(r.magnet)"/>
-                  <v-btn v-if="r.torrent" :href="r.torrent" icon="mdi-download-outline" rel="noopener noreferrer"
-                         :size="apple ? 'default' : 'x-small'" target="_blank" title="下载种子"
-                         :aria-label="'下载种子 ' + r.title" variant="text"/>
-                </div>
-              </div>
-            </v-expand-transition>
           </div>
+
+          <div class="detail-meta">
+            <div class="detail-title">{{ shownDetail.title }}</div>
+            <div class="detail-badges">
+              <span v-if="shownDetail.score" class="detail-score">
+                <v-icon v-if="apple" icon="mdi-star" size="13"/><template v-else>★</template> {{ shownDetail.score.toFixed(1) }}
+              </span>
+              <span v-if="apple && shownDetail.exists" class="apl-subscribed"><v-icon icon="mdi-check" size="16"/>已订阅</span>
+              <v-chip v-else-if="shownDetail.exists" color="success" size="x-small" variant="tonal">已订阅</v-chip>
+              <span v-if="apple && basketCountOf(shownDetail)" class="detail-picked">已选 {{ basketCountOf(shownDetail) }} 组</span>
+              <v-chip v-else-if="basketCountOf(shownDetail) > 0" color="primary" size="x-small" variant="flat">
+                已选 {{ basketCountOf(shownDetail) }}
+              </v-chip>
+              <a v-if="shownDetail.link" :href="shownDetail.link" class="detail-link touch-link"
+                 rel="noopener noreferrer" target="_blank">
+                在 {{ meta.name }} 打开
+                <v-icon icon="mdi-open-in-new" size="13"/>
+              </a>
+            </div>
+          </div>
+
+          <v-btn v-if="!apple" aria-label="关闭" class="detail-close" icon="mdi-close" size="small" variant="text"
+                 @click="closeDetail"/>
         </div>
-      </v-card-text>
+
+        <v-divider v-if="!apple"/>
+
+        <v-card-text ref="detailBody" class="detail-body">
+          <template v-if="apple && allGroups.length">
+            <div v-if="allGroups.length > 1" class="apl-group-filter">
+              <v-text-field v-model="groupKeyword" placeholder="筛选字幕组或版本" aria-label="筛选字幕组或版本"
+                            density="compact" clearable flat hide-details prepend-inner-icon="mdi-magnify" variant="solo-filled"/>
+              <span role="status">{{ visibleGroups.length }} 组</span>
+            </div>
+            <p class="apl-source-note">
+              {{ target === 'standby' ? '为当前订阅选择一个或多个备用源。'
+                : preset ? '请选择同一部番剧。第一个字幕组作为主源，其余作为备用源。'
+                : '可勾选多个字幕组。同一部番剧的第一个组作为主源，其余作为备用源。' }}
+            </p>
+            <p v-if="aniStore.loadFailed" role="status" class="apl-source-note">订阅记录载入失败，部分已订阅标记可能缺失。</p>
+          </template>
+          <div v-if="groupLoadingKey === shownDetail.key" class="groups-load" role="status">
+            <v-progress-circular :aria-hidden="apple" aria-label="正在载入字幕组" indeterminate size="24" width="2"/>
+            <span v-if="apple">正在载入字幕组…</span>
+          </div>
+          <div v-else-if="apple && groupFailure === shownDetail.key" class="detail-empty" role="status">
+            <p>暂时无法载入字幕组</p>
+            <small>{{ groupFailureText }}</small>
+            <v-btn color="primary" variant="text" @click="ensureGroups(shownDetail)">重新载入</v-btn>
+          </div>
+          <div v-else-if="!allGroups.length" class="detail-empty" role="status">
+            <p>这部番还没有可用的字幕组 RSS</p>
+            <v-btn v-if="apple" color="primary" variant="text" @click="ensureGroups(shownDetail)">重新载入</v-btn>
+          </div>
+          <div v-else-if="!visibleGroups.length" class="detail-empty" role="status">
+            <p>没有符合条件的字幕组</p>
+            <v-btn color="primary" variant="text" @click="groupKeyword = ''">清除筛选</v-btn>
+          </div>
+          <div v-else class="detail-groups" :class="{'apl-fade-in': apple}">
+            <div v-for="g in visibleGroups" :key="g.rss" :class="{'is-picked': apple && inBasket(g)}">
+              <div class="group">
+                <label v-if="apple" class="apl-group-check">
+                  <input type="checkbox" :checked="inBasket(g)" :aria-label="'多选 ' + g.label"
+                         @change="checkGroup($event, shownDetail, g)"/>
+                  <span><v-icon v-if="inBasket(g)" icon="mdi-check" size="17"/></span>
+                </label>
+                <v-checkbox-btn v-else :model-value="inBasket(g)" density="compact" @update:model-value="toggleBasket(shownDetail, g)"/>
+                <div class="group-meta">
+                  <div class="group-title">
+                    <span class="group-name">{{ g.label }}</span>
+                    <span v-if="apple && subscribedBy(g)" class="apl-subscribed" :title="'已订阅《' + subscribedBy(g) + '》'">
+                      <v-icon icon="mdi-check" size="16"/>已订阅
+                    </span>
+                    <v-chip
+                        v-else-if="subscribedBy(g)" class="group-flag" color="success" size="x-small"
+                        :title="`已订阅：${subscribedBy(g)}`" variant="tonal">
+                      已订阅
+                    </v-chip>
+                  </div>
+                  <button v-if="apple && inBasket(g)" class="apl-choice-version" type="button" aria-haspopup="dialog"
+                          @click="retainTrigger($event); openMatch(shownDetail, g, true)">
+                    {{ choiceOf(g)?.version }} <v-icon icon="mdi-chevron-right" size="14"/>
+                  </button>
+                  <div v-else-if="apple && g.tags?.length" class="group-sub">{{ g.tags.join(' · ') }}</div>
+                  <div v-if="g.sub" class="group-sub">{{ g.sub }}</div>
+                  <div v-if="!apple && g.tags?.length" class="group-tags">
+                    <v-chip v-for="t in g.tags" :key="t" size="x-small" variant="tonal">{{ t }}</v-chip>
+                  </div>
+                </div>
+                <v-btn v-if="!apple || !basket.length" color="primary" :prepend-icon="apple ? undefined : 'mdi-plus'"
+                       :size="apple ? 'default' : 'small'" :variant="apple ? 'text' : 'tonal'"
+                       :aria-label="apple ? (preset ? '选择 ' : '添加 ') + g.label : undefined"
+                       :title="subscribedBy(g) ? `已在《${subscribedBy(g)}》中订阅该组` : '选择字幕组和版本'"
+                       @click="retainTrigger($event); openMatch(shownDetail, g)">
+                  {{ apple && preset ? '选择' : '添加' }}
+                </v-btn>
+                <button v-if="apple && g.items.length" class="apl-source-recent" type="button"
+                        :aria-label="g.label + ' 最近资源'" :aria-expanded="openRss === g.rss"
+                        @click="openRss = openRss === g.rss ? '' : g.rss">
+                  最近资源 <v-icon icon="mdi-chevron-down" size="15"/>
+                </button>
+                <v-btn v-else-if="g.items.length" :icon="openRss === g.rss ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+                       :title="openRss === g.rss ? '收起最近资源' : '看最近资源'" size="small" variant="text"
+                       @click="openRss = openRss === g.rss ? '' : g.rss"/>
+              </div>
+
+              <v-expand-transition>
+                <div v-if="openRss === g.rss" class="res">
+                  <div v-for="(r, ri) in g.items" :key="ri" class="res-row">
+                    <div class="res-meta">
+                      <div class="res-title">{{ r.title }}</div>
+                      <div class="res-sub">{{ [r.size, r.time].filter(Boolean).join(' · ') }}</div>
+                    </div>
+                    <v-btn v-if="r.magnet" :icon="apple ? 'mdi-content-copy' : 'mdi-magnet'" :size="apple ? 'default' : 'x-small'"
+                           :aria-label="'复制磁力链接 ' + r.title" title="复制磁力链接"
+                           variant="text" @click="copyMagnet(r.magnet)"/>
+                    <v-btn v-if="r.torrent" :href="r.torrent" icon="mdi-download-outline" rel="noopener noreferrer"
+                           :size="apple ? 'default' : 'x-small'" target="_blank" title="下载种子"
+                           :aria-label="'下载种子 ' + r.title" variant="text"/>
+                  </div>
+                </div>
+              </v-expand-transition>
+            </div>
+          </div>
+        </v-card-text>
+      </div>
 
       <v-slide-y-reverse-transition>
         <div v-if="basket.length" class="basket">
@@ -1199,6 +1205,7 @@ function clearSearch() {
   <v-dialog v-if="apple" v-model="reviewOpen" aria-label="已选字幕组" max-width="560" scrollable
             :inert="!!matchFor || !reviewOpen || undefined" scroll-strategy="none" @after-leave="restoreAfterReview">
     <v-card class="apl-source-match apl-source-review">
+      <GlassLayer v-if="GlassLayer" kind="sheet" :radius="26"/>
       <v-card-title>已选字幕组</v-card-title>
       <v-divider/>
       <v-card-text>
@@ -1233,6 +1240,7 @@ function clearSearch() {
   <v-dialog :model-value="!!matchFor" :inert="apple && !matchFor || undefined" max-width="520" scroll-strategy="none" :scrollable="apple"
             :aria-label="apple ? '选择下载版本' : undefined" @update:model-value="matchFor = null">
     <v-card v-if="shownMatch" :class="{'apl-source-match': apple}">
+      <GlassLayer v-if="GlassLayer" kind="sheet" :radius="26"/>
       <v-card-title :class="{'pt-4': !apple}">{{ apple ? '选择下载版本' : '选择要下载的版本' }}</v-card-title>
       <v-card-subtitle v-if="!apple" class="pb-4">{{ shownMatch.group.label }} · {{ shownMatch.item.title }}</v-card-subtitle>
       <v-divider/>
@@ -1240,7 +1248,8 @@ function clearSearch() {
         <p v-if="apple" class="apl-source-note">{{ shownMatch.group.label }} · {{ shownMatch.item.title }}</p>
         <p v-if="apple && matchConflict" class="apl-source-conflict" role="alert">{{ matchConflict }}</p>
         <p v-else-if="apple && !preset && subscribedBy(shownMatch.group)" class="apl-source-note">
-          已在《{{ subscribedBy(shownMatch.group) }}》中订阅该组。继续添加前请核对是否重复。
+          <template v-if="subscribedBy(shownMatch.group) === shownMatch.item.title">已订阅这个字幕组，请确认是否需要再次添加。</template>
+          <template v-else>已在《{{ subscribedBy(shownMatch.group) }}》中订阅该组。继续添加前请核对是否重复。</template>
         </p>
         <v-radio-group v-if="!apple || !matchConflict" v-model="matchPick" hide-details :aria-label="apple ? '下载版本' : undefined">
           <v-radio v-for="(opt, i) in matchOptions" :key="i" :value="i"
@@ -1602,6 +1611,15 @@ function clearSearch() {
     display: flex;
     flex-direction: column;
 }
+
+.detail-card:not(.apl-source-detail) .detail-scroll { display: contents; }
+.apl-source-detail .detail-scroll {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+}
+.detail-card:not(.apl-source-detail) .detail-body { overflow-y: auto; }
 
 .detail-head {
     display: flex;

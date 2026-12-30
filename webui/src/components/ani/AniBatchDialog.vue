@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, nextTick, onBeforeUnmount, ref, watch} from 'vue'
+import {computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch} from 'vue'
 import {useSheetDisplay} from '@/composables/useSheetDisplay'
 import {additionConflict, subjectAddress, subscriptionIssue, validFeedAddress} from '@shared/subscription'
 import {readSubscriptions, subscriptionSignature} from '@shared/pathPreflight'
@@ -61,6 +61,7 @@ const ani = useAniStore()
 const ui = useUiStore()
 const {mobile, fullscreen} = useSheetDisplay()
 const apple = __PRESET__ === 'apple'
+const GlassLayer = __PRESET__ === 'apple' ? defineAsyncComponent(() => import('@/presets/apple/glass/GlassLayer.vue')) : null
 const submitting = ref(false)
 let mounted = true
 onBeforeUnmount(() => { mounted = false })
@@ -478,6 +479,7 @@ defineExpose({open: startBatch})
             :inert="apple && (!!nested || confirming || !model) || undefined"
             aria-label="确认订阅信息" :persistent="submitting" scrollable>
     <v-card :class="{'ani-batch-card': apple}">
+      <GlassLayer v-if="GlassLayer && !fullscreen" kind="sheet" :radius="26"/>
       <v-card-title class="d-flex align-center ga-2 py-4">
         <v-icon v-if="!apple" icon="mdi-playlist-plus" size="22"/>
         <span>确认订阅信息</span>

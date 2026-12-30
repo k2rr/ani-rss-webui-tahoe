@@ -35,7 +35,7 @@ function instrument(endpoint) {
     if (path !== endpoint) return demo(input, init)
     if (!test.installed) test.violations.push('未安装解析插件时调用了解析接口')
     if (init.method !== 'POST' || headers.authorization !== 'demo-token' || url.search || init.mode !== 'same-origin' || init.cache !== 'no-store' ||
-        init.redirect !== 'error' || init.referrerPolicy !== 'no-referrer') test.violations.push('解析请求缺少隐私保护')
+        init.redirect !== 'error' || init.referrerPolicy !== 'strict-origin') test.violations.push('解析请求缺少隐私保护')
 
     switch (test.replies.shift()) {
       case 'collision':

@@ -17,6 +17,7 @@ import SymbolIcon from './Symbol.vue'
 import Reveal from './Reveal.vue'
 
 const profile = __DISTRIBUTION__!
+const demo = __DEMO__
 const official = profile.channel === 'store'
 const ui = useUiStore()
 const config = useConfigStore()
@@ -56,6 +57,7 @@ const error = ref('')
 const confirmation = computed(() => actions[selected.value])
 const releaseStatus = computed(() => {
   if (needRestart.value) return '插件已变更，重启服务后生效。'
+  if (demo) return '当前使用演示数据，改动不会保存到服务器。'
   if (!official) return '本地验收版。请在插件页上传新版 JAR。'
   if (marketFailed.value) return '暂时无法读取插件市场。请稍后重试。'
   if (!plugin.value) return checking.value ? '正在检查插件…' : '当前插件源中未找到匹配的安装记录。'
@@ -148,7 +150,8 @@ onMounted(() => void check())
         <div class="copy">
           <h2>{{ profile.name }}</h2>
           <p class="tagline">{{ APP_TAGLINE }}</p>
-          <p>{{ profile.version }} · {{ official ? '正式版' : '验收版' }}</p>
+          <p v-if="demo">开发预览</p>
+          <p v-else>{{ profile.version }} · {{ official ? '正式版' : '验收版' }}</p>
         </div>
         <button type="button" class="about-link" @click="router.push({name: 'settings', params: {tab: 'plugin'}})">
           管理插件 <SymbolIcon name="chevron-right" :size="15"/>

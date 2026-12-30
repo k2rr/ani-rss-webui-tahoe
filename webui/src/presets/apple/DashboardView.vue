@@ -87,7 +87,7 @@ onDeactivated(() => {
             <SymbolIcon v-else name="refresh"/>
           </button>
         </LibraryMenu>
-        <button type="button" class="apl-icon-btn" aria-label="添加订阅" title="添加订阅" @click="s.adding.value = true">
+        <button type="button" class="apl-icon-btn" aria-label="添加订阅" title="添加订阅" @click="s.openAdd">
           <SymbolIcon name="plus" :size="22"/>
         </button>
         <div class="mobile-account"><AccountMenu/></div>
@@ -110,7 +110,7 @@ onDeactivated(() => {
       <SymbolIcon name="library" :size="48"/>
       <h2>还没有订阅</h2>
       <p>添加番剧后，就能在这里查看放送安排和剧集。</p>
-      <button type="button" class="apl-primary" @click="s.adding.value = true">
+      <button type="button" class="apl-primary" @click="s.openAdd">
         <SymbolIcon name="plus" :size="16"/>添加订阅
       </button>
     </section>

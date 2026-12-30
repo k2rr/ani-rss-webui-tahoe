@@ -54,6 +54,7 @@ if (previousBuild) {
       ['a221afb7ee6fce877462d8cba529d3f20f6063f0f805f0f5b388f147d3687844', '1.0.0'],
       ['5d03c0f2df2fca9655400d9ec7c0232ce09f63df08cff68b3282d76e3c4c2109', '1.1.0'],
       ['aa4f6bdf1e639c9e4acbd2d112f63b223ce1b45f711d86a894714dd2518aa7c9', '1.1.1'],
+      ['bc965ed04afca777f3d1ec36a83d5b02252bf8a927dfcbc023e0792a3839873b', '1.2.0'],
     ])
     assert.ok(known.has(previousBuild.digest), '只接受已核对的 Tahoe 回退包')
     assert.equal(previousBuild.version, known.get(previousBuild.digest))

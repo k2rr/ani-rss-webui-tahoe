@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import {computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch} from 'vue'
+import {computed, defineAsyncComponent, onBeforeUnmount, ref, shallowRef, watch} from 'vue'
 import {subjectAddress} from '@shared/subscription'
 import {collectionPath, collectionSubgroup, currentCollection, reviewCollection, verifyCollection, type CollectionReview} from '@shared/collection'
 import {checkMagnetTask, type ResolvedMagnet} from '@shared/collectionMagnet'
 import {useAuthStore} from '@/stores/auth'
-import {useConfigStore} from '@/stores/config'
 import {useReturnFocus} from '@/composables/useReturnFocus'
 import {copyPreviewText} from './copyPreviewText'
 import {useSheetDisplay} from '@/composables/useSheetDisplay'
@@ -26,10 +25,38 @@ const model = defineModel<boolean>({required: true})
 const emit = defineEmits<{closed: []}>()
 const ui = useUiStore()
 const auth = useAuthStore()
-const config = useConfigStore()
-const downloader = computed(() => config.savedConfig?.downloadToolType)
-const supported = computed(() => downloader.value === 'qBittorrent')
-onMounted(() => { void config.load().catch(() => {}) })
+const downloader = ref('')
+const readingTool = ref(false)
+const supported = computed(() => downloader.value === 'qBittorrent' && !readingTool.value)
+let reading: AbortController | undefined
+
+// 设置页可能有未保存的改动。只取服务器上的下载器类型，避免重新加载全局表单。
+async function readTool(controller: AbortController) {
+  const timer = setTimeout(() => controller.abort(), 6000)
+  try {
+    const value = await api.currentDownloadTool(controller.signal)
+    return controller.signal.aborted ? '' : value
+  } catch {
+    return ''
+  } finally {
+    clearTimeout(timer)
+  }
+}
+async function refreshTool() {
+  if (!model.value || locked.value || reading) return
+  const sameSession = auth.captureSession()
+  if (!sameSession()) {
+    downloader.value = ''
+    return
+  }
+  const controller = reading = new AbortController()
+  readingTool.value = true
+  const next = await readTool(controller)
+  if (reading !== controller) return
+  reading = undefined
+  downloader.value = sameSession() ? next : ''
+  readingTool.value = false
+}
 const {fullscreen} = useSheetDisplay()
 
 /*
@@ -465,6 +492,16 @@ async function start() {
       if (!active() || !supported.value || !currentCollection(data.value, checked)) return
     }
     checkSession()
+    // 下载设置可在另一标签页更改。提交前只读复核，失败时不发送种子、不重试提交。
+    checking = new AbortController()
+    const tool = await readTool(checking)
+    if (!active() || !currentCollection(data.value, checked)) return
+    checkSession()
+    if (tool !== 'qBittorrent') {
+      downloader.value = tool
+      throw new Error(tool ? '下载器已变更，请确认使用内置 qBittorrent 后重新预览。'
+        : '未能复核下载器，本次未提交。请重新检查下载设置。')
+    }
     busy.value = 'start'
     await api.startCollection(payload)
     if (!active()) return
@@ -493,13 +530,21 @@ function afterPreview() {
   if (!model.value || previewOpen.value) return
   if (document.activeElement === document.body) previewTrigger.value?.$el.focus({preventScroll: true})
 }
-watch(model, shown => {
-  if (shown) return
-  stopPending()
-  previewOpen.value = false
-}, {flush: 'sync'})
-watch(supported, enabled => {
-  if (!enabled && source.value === 'magnet' && !submitting.value) clearTorrent()
+watch(model, (shown, _, cleanup) => {
+  if (shown) {
+    cleanup(() => {
+      reading?.abort()
+      reading = undefined
+      readingTool.value = false
+    })
+    void refreshTool()
+  } else {
+    stopPending()
+    previewOpen.value = false
+  }
+}, {flush: 'sync', immediate: true})
+watch([downloader, locked], ([tool, busy]) => {
+  if (!busy && tool !== 'qBittorrent' && source.value === 'magnet' && magnet.value) discardSource()
 }, {flush: 'sync'})
 onBeforeUnmount(stopPending)
 function reset() {
@@ -532,7 +577,8 @@ function reset() {
       <v-card-text :inert="locked" :class="{'apl-editor-scroll': apple}">
         <CollectionSetup v-if="CollectionSetup" v-model="data.ani!" v-model:keyword="keyword"
                          v-model:searching="choosingSubject"
-                         :source="source" :magnet="magnet" :active="model && supported" :locked="locked"
+                         :source="source" :magnet="magnet" :active="model" :locked="locked"
+                         :downloader="downloader" :reading-tool="readingTool" @recheck="refreshTool"
                          @source="switchSource" @magnet="onMagnet"
                          :subject="data.bgmInfo" :ready="hasSubject" :busy="busy" :file="pickedFile(files)"
                          :results="results" :note="lookupNote" @default-path="fillDownloadPath" @file="onPick" @pick="pick" @search="search"
@@ -676,9 +722,9 @@ function reset() {
           </p>
         </template>
 
-        <p v-if="!config.loading && !supported" class="note error" role="alert">
+        <p v-if="!readingTool && !supported && (!apple || source === 'file')" class="note error" role="alert">
           {{ downloader ? '当前下载器为 ' + downloader + '。请先在设置中切换到 qBittorrent。' : '未能确认下载器，请重试。' }}
-          <v-btn v-if="!downloader" variant="text" size="small" @click="config.load(true).catch(() => {})">重新读取</v-btn>
+          <v-btn variant="text" size="small" @click="refreshTool">重新读取</v-btn>
         </p>
       </v-card-text>
 

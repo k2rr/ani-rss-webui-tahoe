@@ -37,6 +37,12 @@ export function useAniScreen({loadOnMount = true} = {}) {
     const batchOpen = ref(false)
     const batchQueue = ref<BatchRequest[]>([])
 
+    // WebKit 用鼠标或触控点击按钮时可能不移动焦点。记录真实入口，供弹窗关闭后返回。
+    function openAdd(event: Event) {
+        if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus({preventScroll: true})
+        adding.value = true
+    }
+
     /** 每次都给一个新数组：弹窗那边靠引用变化认「又排了一批」 */
     function openBatch(requests: BatchRequest[]) {
         if (!requests.length) return
@@ -108,7 +114,7 @@ export function useAniScreen({loadOnMount = true} = {}) {
 
     return {
         ani, prefs,
-        editing, adding, deleting, playlistOf, coverOf, ratingOf, previewOf, importing, collecting,
+        editing, adding, openAdd, deleting, playlistOf, coverOf, ratingOf, previewOf, importing, collecting,
         batchOpen, batchQueue, openBatch, task, requestScrape, requestEpisodes, closeTask,
         selectMode, selectedIds, selectedAnis, grouped,
         exitSelect, toggleSelectMode, batch, exportSelected, on,

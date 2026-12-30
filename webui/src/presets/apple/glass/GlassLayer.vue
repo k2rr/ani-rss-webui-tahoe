@@ -5,7 +5,7 @@ import {mountLens} from './optics'
 import {bindLight} from './light'
 import {bindImageLens} from './imageLens'
 
-const props = defineProps<{kind: 'rail' | 'dock' | 'menu' | 'media' | 'bar'; radius: number}>()
+const props = defineProps<{kind: 'rail' | 'dock' | 'menu' | 'media' | 'bar' | 'sheet'; radius: number}>()
 const {enabled, solid, animated} = useGlass()
 const surface = ref<HTMLElement>()
 const canvas = ref<HTMLCanvasElement>()
@@ -19,8 +19,10 @@ onDeactivated(() => active.value = false)
 watch([surface, active, () => props.radius], ([el, live, radius], _, clear) => {
   if (!el || !live) return
   const small = props.kind === 'media'
-  const rim = small ? 7 : props.kind === 'dock' ? 12 : 10
-  clear(mountLens(el, {radius, rim, depth: small ? 5 : 8}, mode => {
+  const rim = small ? 7 : props.kind === 'sheet' ? 16 : props.kind === 'dock' ? 12 : 10
+  // 版本和核对面板叠在另一个窗口上，不允许后面的订阅封面穿过第一层。
+  const backdropOnly = props.kind === 'sheet' && !!el.closest('.apl-source-match')
+  clear(mountLens(el, {radius, rim, depth: small ? 5 : 8, backdropOnly}, mode => {
     projectCovers.value = mode === 'image' && props.kind !== 'rail'
   }))
 }, {flush: 'post'})
@@ -100,6 +102,27 @@ html[data-ani-mode="dark"] .lg-layer {
   --lg-depth: 9px;
   --lg-veil: rgb(0 0 0 / 96%);
 }
+/* 表单用一层柔焦覆盖整块材质，倒角也不要漏出底下的字。 */
+.lg-layer[data-glass="sheet"] {
+  --lg-blur: 19px;
+  --lg-depth: 15px;
+  --lg-veil: #000;
+  --lg-grade: saturate(1.62) contrast(.46) brightness(1.55);
+  --lg-tint: rgb(251 253 255 / 34%);
+  --lg-hair: rgb(32 48 67 / 13%);
+  --lg-glow: rgb(255 255 255 / 26%);
+  --lg-glint: .9;
+  --lg-shade-color: rgb(37 72 119 / 4%);
+  --lg-flash: rgb(255 255 255 / 26%);
+  --lg-reflection: rgb(123 182 248 / 11%);
+}
+html[data-ani-mode="dark"] .lg-layer[data-glass="sheet"] {
+  --lg-grade: saturate(1.46) brightness(.65);
+  --lg-tint: rgb(19 23 31 / 52%);
+  --lg-glow: rgb(220 238 255 / 8%);
+  --lg-hair: rgb(231 242 255 / 16%);
+  --lg-glint: .42;
+}
 .lg-layer[data-glass="rail"] { --lg-blur: 12px; --lg-depth: 5px; }
 .lg-layer[data-glass="dock"] { --lg-blur: 4.5px; --lg-depth: 7px; }
 .lg-layer[data-glass="bar"] { --lg-blur: 5px; --lg-depth: 8px; }
@@ -113,7 +136,7 @@ html[data-ani-mode="dark"] .lg-layer {
   backdrop-filter: blur(var(--lg-blur)) var(--lg-refraction) var(--lg-grade);
 }
 /* WebKit 在叠放滤镜时可能漏出原始文字。用独立底面隔开，再投影柔化后的封面。 */
-.lg-layer:not([data-lens="native"]):is([data-glass="bar"], [data-glass="menu"], [data-glass="dock"]) .lg-backing {
+.lg-layer:not([data-lens="native"]):is([data-glass="bar"], [data-glass="menu"], [data-glass="dock"], [data-glass="sheet"]) .lg-backing {
   background: var(--lg-plain);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -127,9 +150,16 @@ html[data-ani-mode="dark"] .lg-layer {
 }
 html[data-ani-mode="dark"] .lg-wash { opacity: .89; }
 .lg-wash[width="0"] { visibility: hidden; }
+/* WebKit 某些合成路径接受 backdrop-filter 却不实际柔化。实底上仅显示缩小并模糊过的封面色。 */
+.lg-layer[data-glass="sheet"] .lg-projection { visibility: hidden; }
+.lg-layer[data-glass="sheet"] .lg-wash { opacity: .64; }
+html[data-ani-mode="dark"] .lg-layer[data-glass="sheet"] .lg-wash {
+  --lg-grade: saturate(1.27) brightness(.42);
+  opacity: .52;
+}
 .lg-layer[data-glass="rail"] .lg-backing { background: var(--lg-rail-tint, var(--lg-tint)); }
 /* 最外沿也保留同一层柔焦，仅让一小部分折射的细节穿过倒角。 */
-.lg-layer[data-lens="native"] .lg-backing,
+.lg-layer[data-lens="native"]:not([data-glass="sheet"]) .lg-backing,
 .lg-layer[data-lens="image"]:has(.lg-projection) .lg-backing {
   mask-image: linear-gradient(to right, var(--lg-veil), black var(--lg-depth), black calc(100% - var(--lg-depth)), var(--lg-veil)),
               linear-gradient(to bottom, var(--lg-veil), black var(--lg-depth), black calc(100% - var(--lg-depth)), var(--lg-veil));
@@ -147,10 +177,10 @@ html[data-ani-mode="dark"] .lg-wash { opacity: .89; }
   border-radius: inherit;
   pointer-events: none;
 }
-.lg-layer[data-lens="native"]::before {
+.lg-layer[data-lens="native"]:not([data-glass="sheet"])::before {
   backdrop-filter: var(--lg-refraction) saturate(1.16);
 }
-.lg-layer[data-lens="native"]::before, .lg-projection {
+.lg-layer[data-lens="native"]:not([data-glass="sheet"])::before, .lg-projection {
   mask-image: linear-gradient(to right, black, transparent var(--lg-depth), transparent calc(100% - var(--lg-depth)), black),
               linear-gradient(to bottom, black, transparent var(--lg-depth), transparent calc(100% - var(--lg-depth)), black);
 }

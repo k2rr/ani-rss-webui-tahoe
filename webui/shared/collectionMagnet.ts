@@ -16,7 +16,7 @@ const messages = {
     duplicate: 'qBittorrent 中已有这个任务。为避免改动现有文件，本次不会重复添加。',
     busy: '正在处理其他解析请求，请稍后重试。',
 }
-export const magnetInstallTip = '磁力链接需要「合集磁力解析」。请在「设置 → 插件」安装，重启 ANI-RSS 并刷新页面。'
+export const magnetInstallTip = '无法访问解析接口。请检查「合集磁力解析」的安装状态及反向代理路径。'
 const timeout = '等待种子信息超时。请检查是否有可用的做种者，或改用种子文件。'
 
 export class TorrentFileRequired extends Error {
@@ -46,6 +46,16 @@ function validTorrent(data: string) {
         return atob(data.slice(0, 4)).startsWith('d') && atob(data.slice(-4)).endsWith('e')
     } catch {
         return false
+    }
+}
+
+export class MagnetServiceError extends Error {
+    readonly issue: string
+    constructor(error: unknown) {
+        super(explain(error))
+        const code = error instanceof ApiError ? error.code : 0
+        this.issue = error instanceof ApiError && error.issue && Object.hasOwn(messages, error.issue)
+            ? error.issue : code === 404 || code === 405 ? 'endpoint' : ''
     }
 }
 
@@ -82,7 +92,7 @@ async function request(body: {source: string} | {check: string}, signal: AbortSi
         if (error instanceof ApiError && (error.issue === 'export' || error.issue === 'sources')) {
             throw new TorrentFileRequired(error.issue)
         }
-        throw new Error(explain(error))
+        throw new MagnetServiceError(error)
     }
 }
 

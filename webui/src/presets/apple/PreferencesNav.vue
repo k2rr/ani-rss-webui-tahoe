@@ -5,6 +5,7 @@ import {pluginTarget} from '@/components/settings/preferenceRules'
 import type {SectionDef} from '@/components/settings/schema'
 import {useConfigStore} from '@/stores/config'
 import AppleSymbol from './Symbol.vue'
+import {preferenceIcons as icons} from './preferenceInfo'
 
 type Entry = {value: string; label: string; target?: string; detail?: string}
 const props = defineProps<{
@@ -16,18 +17,6 @@ const props = defineProps<{
   compact: boolean
 }>()
 const emit = defineEmits<{navigate: [tab: string, target?: string]}>()
-
-const icons: Record<string, {icon: string; color: string; filled?: boolean}> = {
-  download: {icon: 'downloads', color: '#007aff'},
-  basic: {icon: 'settings', color: '#787880', filled: true},
-  exclude: {icon: 'funnel', color: '#ff9500', filled: true},
-  proxy: {icon: 'globe', color: '#30b0c7'},
-  login: {icon: 'lock', color: '#5856d6', filled: true},
-  notification: {icon: 'bell', color: '#ff3b30', filled: true},
-  plugin: {icon: 'puzzle', color: '#34b759', filled: true},
-  afdian: {icon: 'heart', color: '#ff2d55', filled: true},
-  about: {icon: 'info', color: '#8e8e93'},
-}
 
 // 只索引标签和键名。字段值、密钥、地址等均不参与匹配。
 const keywords: Record<string, string> = {
@@ -103,6 +92,8 @@ function select(event: MouseEvent, item: Entry) {
 }
 
 function restore() {
+  // 返回动画的第一帧内可能已经点进搜索框。不要把新焦点又拉回旧结果。
+  if (nav.value?.contains(document.activeElement)) return
   const target = previous?.isConnected ? previous : nav.value?.querySelector<HTMLElement>('.apl-pref-link')
   target?.focus({preventScroll: true})
   target?.scrollIntoView({block: 'nearest'})
