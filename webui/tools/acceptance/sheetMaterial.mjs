@@ -88,10 +88,24 @@ await matrix([
     for (const text of [subject, label]) ratios.push(+(await contrast(text)).toFixed(2))
   }
   assert.ok(Math.min(...ratios) >= 4.5, '黑白背景字色不足 ' + JSON.stringify(ratios))
+  // 等待截图会错过切换初期。记录玻璃层刚卸下时的底色，确保没有一帧把标题直接画在海报上。
+  await card.evaluate(el => {
+    const observer = new MutationObserver(() => {
+      if (el.querySelector('[data-glass=sheet]')) return
+      observer.disconnect()
+      const ctx = document.createElement('canvas').getContext('2d')
+      ctx.fillStyle = getComputedStyle(el).backgroundColor
+      ctx.fillRect(0, 0, 1, 1)
+      el.dataset.firstSolidAlpha = String(ctx.getImageData(0, 0, 1, 1).data[3])
+    })
+    observer.observe(el, {childList: true})
+  })
   await page.emulateMedia({contrast: 'more'})
   await page.waitForSelector('html[data-tahoe-glass=solid]')
   await layer.waitFor({state: 'detached'})
   assert.equal(await page.locator('.lg-layer').count(), 0)
+  const firstSolidAlpha = Number(await card.getAttribute('data-first-solid-alpha'))
+  assert.equal(firstSolidAlpha, 255, '移除玻璃时应立即恢复不透明底色')
   const solid = await page.evaluate(colorChange, [await capture('#f00'), await capture('#00f')])
   assert.ok(Math.abs(solid.center) < .5 && Math.abs(solid.side) < .5)
   await page.emulateMedia({contrast: 'no-preference', reducedMotion: 'reduce'})
@@ -108,5 +122,5 @@ await matrix([
   await card.waitFor({state: 'detached'})
   assert.ok(await open.evaluate(el => document.activeElement === el))
   assert.equal(await page.locator('[data-glass="sheet"]').count(), 0)
-  return {mode, change, ratios, solid}
+  return {mode, change, ratios, firstSolidAlpha, solid}
 })

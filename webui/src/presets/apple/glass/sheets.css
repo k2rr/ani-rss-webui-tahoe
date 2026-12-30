@@ -1,3 +1,10 @@
+/* 玻璃层卸下的同一帧就要有实底。保留外层开合动效，避免卡片底色渐变时短暂露出后面的海报。 */
+html[data-ani-preset="apple"] .v-dialog > .v-overlay__content > .v-card:is(
+    .ani-add-card, .apl-source, .apl-source-detail, .apl-source-match, .ani-batch-card
+) {
+    transition-property: box-shadow, opacity;
+}
+
 /* 添加订阅是一块连续的窗口材质。等光学层就绪后再让出原底色，按组分明暗，不给每行叠滤镜。 */
 html[data-tahoe-glass="on"] .v-dialog > .v-overlay__content:has(> .v-card > [data-glass="sheet"]) {
     --apl-window-radius: 26px;

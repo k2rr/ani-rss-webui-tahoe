@@ -38,12 +38,14 @@ await matrix([
         overX: el.scrollWidth - el.clientWidth, overY: el.scrollHeight - el.clientHeight,
         innerScroll: [...el.querySelectorAll(':scope > .body,:scope > .detail-scroll')].some(child =>
           child.scrollHeight > child.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(child).overflowY)),
+        transitions: getComputedStyle(el).transitionProperty.split(',').map(s => s.trim()),
         fit: !surface || Math.abs(el.clientHeight - surface.clientHeight) <= 1}
     })
     // 横屏的全屏番剧列表允许筛选栏随整卡滚出，此时正文不能再有滚动容器。
     const outer = fullscreen && height <= 500 && selector === '.apl-source'
     assert.ok(data.inside && data.fit && data.overX <= 1 && (outer ? !data.innerScroll : data.overY <= 1), selector + ' 窗口不应出现第二层滚动 ' + JSON.stringify(data))
     if (!fullscreen) {
+      assert.ok(!data.transitions.some(p => ['all','background','background-color'].includes(p)), selector + ' 实底不能延迟出现')
       assert.equal(data.radius, data.card)
       assert.ok(data.radius >= 12 && ['clip', 'hidden'].includes(data.clip), JSON.stringify(data))
       if (glass) assert.ok(data.bottom >= 24, JSON.stringify(data))
