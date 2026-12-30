@@ -1,6 +1,8 @@
 # 从源码构建 Tahoe WebUI
 
-本页对应基于 `v1.0.0` 的 `feat/glass-collection-magnet` 分支。构建的 Tahoe 1.2.0 同时包含[动态玻璃](docs/liquid-glass.md)和合集磁力入口，构建和单独运行 WebUI 均无需解析插件。请使用本分支的 WebUI 源码，构建依赖可从 [v1.0.0 配套源码包](https://github.com/k2rr/ani-rss-webui-tahoe/releases/download/v1.0.0/tahoe-webui-1.0.0-sources.zip) 单独取出 `archives/` 目录。也可以从 [sources.json](sources.json) 逐项下载到 `archives/`，并核对 SHA-256。
+本页对应 Tahoe WebUI `v1.2.0`。从 [配套源码包](https://github.com/k2rr/ani-rss-webui-tahoe/releases/download/v1.2.0/tahoe-webui-1.2.0-sources.zip) 解压后，进入 `tahoe-webui-1.2.0/` 目录。若从 Git 获取本项目，请检出 `v1.2.0`，再从配套源码包取出 `archives/` 目录，或按 [sources.json](sources.json) 逐项下载到 `archives/` 并核对 SHA-256。
+
+本次发布的 WebUI 可单独构建和运行。[动态玻璃](docs/liquid-glass.md)和使用种子文件的合集下载均不需要额外插件。磁力链接的服务端解析插件未随本版发布，下方浏览器测试通过本地模拟数据检查相关界面。
 
 ## 准备
 
@@ -72,11 +74,11 @@ node tools/acceptance/compare.mjs ../webplayer/dist dist-rc/expanded/META-INF/re
 node tools/acceptance/isolated/upgrade.mjs --store
 ```
 
-`collection-magnet.mjs` 在 Chromium、WebKit 的桌面和手机视口分别开关动态玻璃，用本地演示数据检查单装、安装与卸载解析器、种子上传、导出失败后改用文件、取消轮询、复核期间更换登录及重复任务保护。脚本只监听临时环回端口。解析插件的 Maven 构建和服务端测试见独立仓库 `ani-rss-plugin-collection-magnet`。真实验收请先在隔离实例单装 WebUI，用自制种子核对预览前后任务数、筛选与文件名。再装独立解析插件 1.0.1 验证磁力路径，卸载该插件后复查单装状态。每次变更插件后重启宿主并刷新页面。
+`collection-magnet.mjs` 在 Chromium、WebKit 的桌面和手机视口分别开关动态玻璃，用本地演示数据检查单装、安装与卸载解析器、种子上传、导出失败后改用文件、取消轮询、复核期间更换登录及重复任务保护。脚本只监听临时环回端口。真实验收请在隔离实例中使用自制种子，核对预览前后任务数、选集和重命名结果。
 
 单独运行 `node shared/collectionSources.test.ts` 可检查完整清单与筛选后预览的差异。合成种子含 `SPs/01.mkv` 和 `Main/01.mkv`，预览中只保留后者。两者同为 100 字节时，磁力与普通文件入口都应阻止提交。将前者改成 101 字节应能完成核对。两者大小相同时，只选其他不冲突剧集也应能正常复核。请勿在真实下载器提交冲突样本。
 
-要验证浏览器缓存升级和回退，可将原版 1.0.0 的 JAR 绝对路径设为 `TAHOE_100_JAR`，然后运行 `node tools/acceptance/isolated/upgrade.mjs --store - "$TAHOE_100_JAR"`。也可传入已核对的动态玻璃预览版 1.0.0 或磁力版 1.1.0、1.1.1。脚本核对回退包摘要和发行身份，保留同版 1.0.0 不同包之间的切换测试。跨版本升级要求版本递增。每组在同一浏览器和子路径依次加载候选、回退包、候选，三次分别比对安装包中的版本标记和入口脚本摘要。
+要验证浏览器缓存升级和回退，可将 [v1.0.0 的 JAR](https://github.com/k2rr/ani-rss-webui-tahoe/releases/download/v1.0.0/ani-rss-plugin-webui-tahoe.jar) 绝对路径设为 `TAHOE_100_JAR`，然后运行 `node tools/acceptance/isolated/upgrade.mjs --store - "$TAHOE_100_JAR"`。脚本检查回退包摘要、发行身份和版本递增。每组在同一浏览器和子路径依次加载候选、回退包、候选，三次分别比对安装包中的版本标记和入口脚本摘要。
 
 如需连同服务端验证，请准备 Python 3.10+、JDK 25 和原版 [ANI-RSS 4.1.7](https://github.com/wushuo894/ani-rss/releases/tag/v4.1.7) 的服务端 JAR。以实际文件路径替换下方 `ANI_JAR`。脚本核对后端摘要，在临时目录和环回地址上启动独立实例，退出时清理测试服务。请勿传入自己的配置目录。
 
@@ -85,7 +87,7 @@ python3 tools/acceptance/isolated/exercise.py --store --jar "$ANI_JAR" --webplay
 python3 tools/acceptance/isolated/exercise.py --store --jar "$ANI_JAR" --webplayer ../webplayer --check-pcm
 ```
 
-重现首次提交前的索引校验时，使用[官方插件源 cbad0263](https://github.com/wushuo894/ani-rss-plugins-sources/tree/cbad026304739e537faf198a278bde1d44191f7c) 的干净检出目录作为 `INDEX`。代码会核对校验脚本的版本并在临时副本中运行，不改写输入索引。后续更新需对照当时的最新索引，已收录的同一版本会被判为重复提交。
+复现本版索引更新校验时，使用[官方插件源 151e39b](https://github.com/wushuo894/ani-rss-plugins-sources/tree/151e39be4463969f350dab0466a763fba372d4da) 的干净检出目录作为 `INDEX`。代码会核对校验脚本的版本并在临时副本中运行，不改写输入索引。后续更新需对照当时的最新索引，已收录的同一版本会被判为重复提交。
 
 ```sh
 node tools/check-store-index.mjs "$INDEX"
