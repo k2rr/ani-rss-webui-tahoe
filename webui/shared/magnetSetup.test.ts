@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
-import {discoverResolver, resolverFilename, resolverId, resolverReleasePage, type ResolverState} from './magnetSetup.ts'
+import {discoverResolver, resolverFilename, resolverId, resolverReleasePage, resolverRepository, type ResolverState} from './magnetSetup.ts'
 import type {PluginInfo, PluginSource} from './types'
 
 assert.equal(resolverFilename, 'ani-rss-plugin-collection-magnet.jar')
-assert.equal(resolverReleasePage('v1.0.1'), 'https://github.com/k2rr/' + resolverId + '/releases/tag/v1.0.1')
-for (const tag of [undefined, '', 'latest', 'v0.2.1', '1.2.0', 'v1.03.0', 'v2.0.0-beta', 'v1.1.1?test',
-    'v3.5.1#link', '//example.invalid', 'v2.1.3/../x', 'v1.0.1\n']) assert.equal(resolverReleasePage(tag), '')
+assert.equal(resolverRepository, 'https://github.com/k2rr/ani-rss-plugin-collection-magnet')
+assert.equal(resolverReleasePage, 'https://github.com/k2rr/ani-rss-plugin-collection-magnet/releases')
 
 const ready = [{id: 'CollectionMagnet'}]
 const other = [{id: 'Gopeed'}]
@@ -60,4 +59,4 @@ await verify('unknown', ready, undefined, 'before')
 await verify('unknown', ready, undefined, 'account')
 await verify('unknown', other, undefined, 'runtime')
 await verify('unloaded', other, {plugins: [installed]}, 'inventory')
-console.log('✓ 磁力安装引导：版本链接限制及', checks, '组运行状态、安装清单与过期响应')
+console.log('✓ 磁力安装引导：固定的仓库、发布页链接及', checks, '组运行状态、安装清单与过期响应')

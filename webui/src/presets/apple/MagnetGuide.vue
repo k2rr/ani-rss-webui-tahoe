@@ -9,13 +9,12 @@ const props = defineProps<{state: GuideState; downloader: string; locked: boolea
 const emit = defineEmits<{recheck: []; chooseFile: []; attempt: []}>()
 const open = ref(false)
 const steps = useId()
-const releases = resolverReleasePage(import.meta.env.VITE_TAHOE_MAGNET_TAG)
 const installer = computed(() => props.state === 'missing')
 const tool = computed(() => props.state === 'wrongTool' || props.state === 'noTool')
 const note = computed(() => ({
   missing: {
     title: '安装「合集磁力解析」',
-    detail: (releases ? '' : '解析插件尚未公开发布。') + '磁力链接需要独立插件和内置 qBittorrent 5.2.0 或更高版本。使用种子文件可跳过安装。',
+    detail: 'ANI-RSS 目前尚未提供磁力解析插件的专用接入方式，请手动安装。使用种子文件可跳过此步。',
   },
   installed: {
     title: '插件已安装，尚未加载',
@@ -60,9 +59,6 @@ watch(() => props.state, () => open.value = false)
     </div>
     <template v-if="state !== 'session'">
       <div class="buttons">
-        <a v-if="installer && releases" class="apl-primary" :href="releases" target="_blank" rel="noopener noreferrer">
-          获取解析插件<SymbolIcon name="open" :size="15"/>
-        </a>
         <button v-if="installer" type="button" class="instructions" :aria-expanded="open"
                 :aria-controls="open ? steps : undefined" @click="open = !open">
           {{ open ? '收起安装说明' : '查看安装说明' }}<SymbolIcon :name="open ? 'chevron-up' : 'chevron-down'" :size="14"/>
@@ -78,11 +74,17 @@ watch(() => props.state, () => open.value = false)
         <button type="button" :disabled="locked" @click="emit('recheck')">重新检查</button>
       </div>
       <Reveal :show="installer && open">
-        <ol :id="steps">
-          <li>{{ releases ? '从发布页下载' : '已有可信安装包时，请核对文件名' }} <code>{{ resolverFilename }}</code>。</li>
-          <li>在<router-link to="/settings/plugin" target="_blank" rel="noopener noreferrer">设置 → 插件<SymbolIcon name="open" :size="14"/></router-link>中点「上传插件」，选择这个 JAR。下载器仍选内置 qBittorrent。</li>
-          <li>重启 ANI-RSS 并刷新本页，回到「合集下载 → 磁力链接」。刷新前请记下未完成的改动。</li>
-        </ol>
+        <div :id="steps" class="steps">
+          <a class="release" :href="resolverReleasePage" target="_blank" rel="noopener noreferrer">
+            <span>插件发布页</span><span class="site">GitHub Releases</span><SymbolIcon name="open" :size="16"/>
+          </a>
+          <ol>
+            <li>从发布页下载 <code>{{ resolverFilename }}</code>。</li>
+            <li>在<router-link to="/settings/plugin" target="_blank" rel="noopener noreferrer">设置 → 插件<SymbolIcon name="open" :size="14"/></router-link>中点「上传插件」，选择刚下载的 JAR。</li>
+            <li>保存未完成的改动，重启 ANI-RSS 后刷新页面，再打开「合集下载 → 磁力链接」。</li>
+          </ol>
+          <p class="requires">下载器请保留内置 qBittorrent，解析磁力链接需要 5.2.0 或更高版本。</p>
+        </div>
       </Reveal>
     </template>
   </div>
@@ -94,16 +96,21 @@ watch(() => props.state, () => open.value = false)
 .notice > svg { color: var(--apl-accent); margin-top: 1px; }
 strong { font-size: var(--apl-body); line-height: 1.5; font-weight: 600; }
 p, ol { color: var(--apl-secondary); font-size: var(--apl-label); line-height: 1.55; }
-p { margin: 4px 0 0; text-wrap: pretty; }
+p { margin: 4px 0 0; text-wrap: balance; }
 .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 6px 0 -6px 34px; }
 button, a { display: inline-flex; gap: 4px; align-items: center; color: var(--apl-accent); min-height: 40px;
   font-weight: 500; font-size: var(--apl-label); text-decoration: none; border-radius: 7px; }
-a.apl-primary { color: #fff; padding-inline: 14px; border-radius: 24px; }
-ol { margin: 12px 0 0; padding: 12px 14px 12px 34px; background-color: var(--apl-fill); border-radius: 13px; }
+.steps { margin-top: 12px; padding: 0 14px 13px; background-color: var(--apl-fill); border-radius: 13px; }
+.release { display: flex; min-height: 46px; gap: 7px; border-bottom: 1px solid var(--apl-separator); border-radius: 0; }
+.release:focus-visible { border-radius: 8px; }
+.release > :first-child, .release > svg { flex-shrink: 0; }
+.site { min-width: 0; margin-left: auto; color: var(--apl-secondary); font-size: var(--apl-caption); font-weight: 400; }
+ol { margin: 0; padding: 12px 0 0 1.4em; }
 li + li { margin-top: 9px; }
 li::marker { font-variant-numeric: tabular-nums; }
 li a { min-height: 0; margin: 0 4px; }
 code { font: .92em/1.5 var(--apl-mono); color: var(--apl-text); user-select: all; }
+.requires { margin-top: 10px; font-size: var(--apl-caption); }
 @media (hover: hover) {
   a:not(.apl-primary):hover, button:enabled:hover { text-decoration: underline; }
 }

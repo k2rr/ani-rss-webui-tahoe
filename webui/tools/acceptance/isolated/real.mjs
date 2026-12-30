@@ -189,9 +189,14 @@ try {
     await button('订阅选项')
     await click(page.getByRole('menuitem', {name: '合集下载'}))
     await button('磁力链接')
-    await button('查看安装说明')
     const guide = page.locator('.magnet-input .guide')
+    await guide.getByText(/请手动安装/).waitFor()
+    assert.equal(await guide.locator('a').count(), 0)
+    await button('查看安装说明')
     await guide.getByText('ani-rss-plugin-collection-magnet.jar').waitFor()
+    const release = guide.getByRole('link', {name: /插件发布页/})
+    assert.equal(await release.getAttribute('href'), 'https://github.com/k2rr/ani-rss-plugin-collection-magnet/releases')
+    assert.equal(await release.getAttribute('target'), '_blank')
     const pluginLink = await guide.locator('ol a').getAttribute('href')
     assert.ok(pluginLink.endsWith('#/settings/plugin'))
     await snap('resolver-guide')
@@ -232,6 +237,15 @@ try {
           await page.getByText(/FFmpeg 5\.1\.11.*LGPL 2\.1/).waitFor()
         }
         await b('卸载界面').waitFor()
+      }
+      if (r === 'settings/plugin' || r === 'settings/about') {
+        const host = page.locator(r === 'settings/plugin' ? '.plugin-card' : '.release-about')
+        const repository = host.getByRole('link', {name: '合集磁力解析仓库', exact: true})
+        await repository.waitFor()
+        assert.equal(await repository.count(), 1)
+        assert.equal(await repository.getAttribute('href'), 'https://github.com/k2rr/ani-rss-plugin-collection-magnet')
+        assert.equal(await repository.getAttribute('rel'), 'noopener noreferrer')
+        assert.equal(await repository.getAttribute('target'), '_blank')
       }
       await snap(r.replace('/', '-'))
       note(r, await page.locator('h1').first().textContent())

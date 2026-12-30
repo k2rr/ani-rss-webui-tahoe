@@ -3,6 +3,7 @@ import {computed, onMounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
 import * as api from '@shared/api'
 import {APP_TAGLINE, ownPlugin} from '@shared/appProfile'
+import {resolverRepository} from '@shared/magnetSetup'
 import type {About, PluginInfo, UpdateInfo} from '@shared/types'
 import {renderMarkdown} from '@shared/markdown'
 import {ApiError} from '@shared/http'
@@ -208,6 +209,7 @@ onMounted(() => void check())
         <a href="https://docs.wushuo.top" rel="noopener noreferrer" target="_blank">使用文档</a>
         <a href="https://docs.wushuo.top/history" rel="noopener noreferrer" target="_blank">更新历史</a>
         <a href="https://github.com/wushuo894/ani-rss" rel="noopener noreferrer" target="_blank">ANI-RSS 项目</a>
+        <a :href="resolverRepository" rel="noopener noreferrer" target="_blank">合集磁力解析仓库</a>
         <a href="https://t.me/ani_rss" rel="noopener noreferrer" target="_blank">社区</a>
         <a v-if="official" :href="`${profile.homepage}/blob/v${profile.version}/THIRD_PARTY.md`"
            rel="noopener noreferrer" target="_blank">开源许可</a>

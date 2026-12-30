@@ -1,12 +1,23 @@
 # 合集磁力解析引导
 
-入口在「订阅 → 订阅选项 → 合集下载 → 磁力链接」。使用种子文件无需另外安装解析插件。请保留内置 qBittorrent 作为下载器。提交合集下载需要内置 qBittorrent，磁力解析还要求 5.2.0 或更高版本。
+入口在「订阅 → 订阅选项 → 合集下载 → 磁力链接」。使用种子文件无需另外安装解析插件。提交合集下载需要内置 qBittorrent，解析磁力链接需要 5.2.0 或更高版本。
 
-## 当前可用范围
+## 手动安装
 
-独立的「合集磁力解析」尚未公开发布。Tahoe 不会自动上传、安装或重启，不会添加第三方插件源。如果没有可信的安装包，可以直接点「选择种子文件」，保留已选番剧，重新核对文件清单。切换来源会清掉上次的解析结果。
+ANI-RSS 目前尚未提供磁力解析插件的专用接入方式，请手动安装。独立的[合集磁力解析](https://github.com/k2rr/ani-rss-plugin-collection-magnet)通过 ANI-RSS 4.1.7 的[下载器扩展接口](https://docs.wushuo.top/dev/plugin)加载。其他界面可能会在下载器列表里显示 `CollectionMagnet`，下载器仍应选择内置 qBittorrent。Tahoe 会在自己的下载设置中隐藏解析器。
 
-已有可信安装包时，请核对文件名 `ani-rss-plugin-collection-magnet.jar` 和发布者提供的校验值。在「设置 → 插件」上传 JAR，重启 ANI-RSS 后刷新页面，再进入合集下载。重启和刷新前先记下未保存的改动。运行中的解析器不应作为下载器选择。Tahoe 仅在自己的下载设置中隐藏这个实现，不改动宿主的插件分类或其他 WebUI。
+1. 在「磁力链接」下展开「查看安装说明」，点[插件发布页](https://github.com/k2rr/ani-rss-plugin-collection-magnet/releases)。查看版本要求，下载 `ani-rss-plugin-collection-magnet.jar`，按同一发布页的 `SHA256SUMS.txt` 核对文件。
+2. 在「设置 → 插件 → 上传插件」选择该 JAR。保存未完成的改动，重启 ANI-RSS，刷新页面。
+3. 再次打开「合集下载 → 磁力链接」，粘贴一条链接，点「解析磁力」。先预览剧集，确认文件和位置，再决定是否下载。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/phone-dark-guide.jpg">
+  <img width="300" src="images/phone-light-guide.jpg" alt="展开安装说明后，第一行的插件发布页通往 GitHub Releases">
+</picture>
+
+在「设置 → 插件」的 Tahoe WebUI 说明卡或「设置 → 关于 → 了解更多」中，点「合集磁力解析仓库」可查看项目说明和源码。
+
+不安装时，可直接点「选择种子文件」并保留已选番剧。切换来源会清掉上次的解析结果。Tahoe 不会自动安装、重启或添加第三方插件源。
 
 | 看到的提示 | 可以怎么做 |
 | --- | --- |
@@ -27,7 +38,7 @@
 
 解析失败后重新检查不会自动重发链接。取消、换来源和关闭窗口会使已发出的检查失效。提交前再次读取下载器类型，发现变化或读取失败会停止提交。登录状态发生变化时请重新打开页面。
 
-如果独立插件将来正式发布，维护者核对仓库、标签和 JAR 后，可在构建时显式指定 `VITE_TAHOE_MAGNET_TAG`，只接受形如 `v1.2.3` 的稳定版标签。链接固定指向 `k2rr/ani-rss-plugin-collection-magnet` 对应的 GitHub Release，不使用插件清单返回的任意网址。未设置或格式不符时隐藏下载入口。
+展开说明后才显示「插件发布页」，链接固定指向独立仓库的 Releases 列表。点击 Tahoe 插件卡片或「设置 → 关于 → 了解更多」中的「合集磁力解析仓库」可以查看源码、兼容说明和问题反馈。两处地址均由 Tahoe 指定，不读取第三方插件源提供的网址。
 
 ## 离线场景
 

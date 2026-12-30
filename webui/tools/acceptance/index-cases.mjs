@@ -33,7 +33,7 @@ try {
   }
   const other = upstream.plugins.filter(p => !related.includes(p))
   const existing = { ...entry, version: '0.9.0' }
-  const older = ['0.9.0', '1.0.0', '1.1.0', '1.1.1']
+  const older = ['0.9.0', '1.0.0', '1.1.0', '1.1.1', '1.2.0']
     .filter(version => version.localeCompare(entry.version, 'en', { numeric: true }) < 0)
   const newer = entry.version.replace(/\d+$/, n => String(Number(n) + 1))
   const file = join(root, 'plugins.json')

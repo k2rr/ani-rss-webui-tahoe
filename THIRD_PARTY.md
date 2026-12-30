@@ -26,6 +26,6 @@ README 中的截图用于展示界面，演示条目和封面来自 [Bangumi](ht
 
 ## 源码、修改与替换
 
-[v1.2.0 的配套源码包](https://github.com/k2rr/ani-rss-webui-tahoe/releases/download/v1.2.0/tahoe-webui-1.2.0-sources.zip)与 JAR 同页提供。内含本项目源码、上游播放器、音频及字幕模块的源码和构建资料。[sources.json](sources.json) 记录上游提交和归档摘要。前端与播放器的其余依赖由锁文件固定。
+[v1.3.0 的配套源码包](https://github.com/k2rr/ani-rss-webui-tahoe/releases/download/v1.3.0/tahoe-webui-1.3.0-sources.zip)与 JAR 同页提供。内含本项目源码、上游播放器、音频及字幕模块的源码和构建资料。[sources.json](sources.json) 记录上游提交和归档摘要。前端与播放器的其余依赖由锁文件固定。
 
 [构建说明](BUILD.md)包括如何修改和重新链接音频、字幕组件，以及安装修改后的 JAR。允许依据各组件的许可进行修改、替换和为调试这些修改而进行的逆向工程。安装修改版本无需发行者的签名密钥。

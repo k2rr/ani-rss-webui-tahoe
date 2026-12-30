@@ -3,7 +3,8 @@ import {choiceList} from '@/composables/listProps'
 import {computed, onMounted, ref} from 'vue'
 import * as api from '@shared/api'
 import {confirmedMarketItems, pluginHomepage, pluginSourceLabel, unsupportedPluginApi, type MarketPlugin} from '@shared/pluginSources'
-import {conflictingPlugin} from '@shared/appProfile'
+import {conflictingPlugin, ownPlugin} from '@shared/appProfile'
+import {resolverRepository} from '@shared/magnetSetup'
 import {useUiStore} from '@/stores/ui'
 import {pickedFile} from '@/composables/pickedFile'
 import {dropServiceWorker} from '@/composables/dropServiceWorker'
@@ -13,6 +14,7 @@ import PluginDialog from './PluginDialog.vue'
 import PluginSourceDialog from './PluginSourceDialog.vue'
 
 const ui = useUiStore()
+const profile = __DISTRIBUTION__
 const heading = ref<HTMLElement>()
 const loading = ref(false)
 const unsupported = ref(false)
@@ -49,7 +51,7 @@ function canDownload(item: MarketPlugin) {
   return !conflict(item) && !!(item.owner && item.repo && item.filename && item.version)
 }
 function conflict(item: MarketPlugin) {
-  return conflictingPlugin(__DISTRIBUTION__, item)
+  return conflictingPlugin(profile, item)
 }
 function installLabel(item: MarketPlugin) {
   return item.hasUpdate ? '更新' : item.installed ? '重装' : '安装'
@@ -318,7 +320,11 @@ onMounted(() => {
                    rel="noopener noreferrer" size="small" target="_blank" title="查看插件主页"
                    :aria-label="'查看「' + nameOf(item) + '」主页'" variant="text"/>
           </div>
-          <p class="plugin-description">{{ item.description || '暂无简介' }}</p>
+          <div class="plugin-description">
+            <p>{{ item.description || '暂无简介' }}</p>
+            <a v-if="profile && ownPlugin(profile, item)" class="resolver-link" :href="resolverRepository"
+               target="_blank" rel="noopener noreferrer">合集磁力解析仓库<v-icon icon="mdi-open-in-new" size="14"/></a>
+          </div>
           <div class="plugin-meta muted">
             <span v-if="item.hasUpdate" class="version">v{{ item.installedVersion || '?' }} → v{{ item.version }}</span>
             <span v-else-if="item.installed && item.installedVersion">当前 v{{ item.installedVersion }}</span>
@@ -448,6 +454,12 @@ onMounted(() => {
 .plugin-title .v-btn { margin: -5px -5px 0 0; flex: none; }
 .plugin-meta { gap: 2px 10px; }
 .plugin-description { flex: 1; font-size: var(--apl-label, .875rem); line-height: 1.55; }
+.plugin-description p { margin: 0; }
+.resolver-link {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 36px;
+  font-weight: 500; color: var(--pref-link, var(--apl-accent)); text-decoration: none; border-radius: 6px;
+}
+.resolver-link:hover { text-decoration: underline; }
 .plugin-actions, .plugin-updates li + li {
   border-top: 1px solid var(--apl-separator, rgba(var(--v-border-color), var(--v-border-opacity)));
   padding-top: 10px;
@@ -465,7 +477,7 @@ onMounted(() => {
   .plugin-status { justify-content: space-between; }
 }
 @media (pointer: coarse), (max-width: 600px) {
-  .plugin-settings .v-btn { min-height: 44px; }
+  .plugin-settings .v-btn, .resolver-link { min-height: 44px; }
   .plugin-settings .v-btn--icon { min-width: 44px; }
   .plugin-card { padding-block-end: 10px; }
 }

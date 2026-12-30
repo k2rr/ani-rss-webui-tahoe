@@ -59,16 +59,15 @@ await matrix([
     if (width === 1320 && height === 866 && card === '.resource-sheet') assert.ok(data.rowsInView >= 8, JSON.stringify(data))
     await area.focus()
     await page.keyboard.press('End')
+    // Edge 的 End 动画可能先停在距底部 1px 的一帧。滚动距离是整数，
+    // 行边界却含小数，在同一帧同时检查距离和可见范围，避免提前取样。
     await page.waitForFunction(selector => {
       const el = document.querySelector(selector)
-      return el.scrollTop >= el.scrollHeight - el.clientHeight - 1
-    }, region)
-    const last = await area.evaluate(el => {
       const rect = el.getBoundingClientRect()
       const last = el.querySelector('li:last-child').getBoundingClientRect()
-      return last.top > rect.top && last.bottom <= rect.bottom + 1
-    })
-    assert.ok(last)
+      return el.scrollTop >= el.scrollHeight - el.clientHeight - 1 &&
+        last.top > rect.top && last.bottom <= rect.bottom + 1
+    }, region)
     if (card === '.resource-sheet') {
       await view.getByRole('button', {name: '选择', exact: true}).click()
       await view.locator('.selection').waitFor()

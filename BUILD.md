@@ -1,8 +1,8 @@
 # 从源码构建 Tahoe WebUI
 
-本页对应 Tahoe WebUI `v1.2.0`。从 [配套源码包](https://github.com/k2rr/ani-rss-webui-tahoe/releases/download/v1.2.0/tahoe-webui-1.2.0-sources.zip) 解压后，进入 `tahoe-webui-1.2.0/` 目录。若从 Git 获取本项目，请检出 `v1.2.0`，再从配套源码包取出 `archives/` 目录，或按 [sources.json](sources.json) 逐项下载到 `archives/` 并核对 SHA-256。
+本页对应 Tahoe WebUI `v1.3.0`。从 [配套源码包](https://github.com/k2rr/ani-rss-webui-tahoe/releases/download/v1.3.0/tahoe-webui-1.3.0-sources.zip) 解压后，进入 `tahoe-webui-1.3.0/` 目录。若从 Git 获取本项目，请检出 `v1.3.0`，再从配套源码包取出 `archives/` 目录，或按 [sources.json](sources.json) 逐项下载到 `archives/` 并核对 SHA-256。
 
-本次发布的 WebUI 可单独构建和运行。[动态玻璃](docs/liquid-glass.md)和使用种子文件的合集下载均不需要额外插件。磁力链接的服务端解析插件未随本版发布，下方浏览器测试通过本地模拟数据检查相关界面。
+本次发布的 WebUI 可单独构建和运行。[动态玻璃](docs/liquid-glass.md)和使用种子文件的合集下载均不需要额外插件。磁力链接需要单独安装[合集磁力解析](https://github.com/k2rr/ani-rss-plugin-collection-magnet)。[插件发布页](https://github.com/k2rr/ani-rss-plugin-collection-magnet/releases)提供独立的 JAR。下方浏览器测试使用本地演示数据，不调用真实下载器。
 
 ## 准备
 
@@ -47,7 +47,7 @@ bash tools/audio/build.sh ../archives
 node --run test
 export ANI_RSS_PLAYER="$PWD/../webplayer/dist"
 export ANI_RSS_REPOSITORY=k2rr/ani-rss-webui-tahoe
-export ANI_RSS_RELEASE_VERSION=1.2.0
+export ANI_RSS_RELEASE_VERSION=1.3.0
 node --run bundle:store
 (cd dist-rc/store && shasum -a 256 -c checksums-jar.txt)
 ```
@@ -68,17 +68,21 @@ node --run bundle:store
 ```sh
 (cd tools/acceptance && pnpm install --frozen-lockfile && pnpm exec playwright install chromium webkit)
 node --run demo:apple
+node tools/acceptance/magnetGuide.mjs
+node tools/acceptance/settingsNavigation.mjs
 node tools/acceptance/collection-magnet.mjs
 unzip -q dist-rc/store/ani-rss-plugin-webui-tahoe.jar -d dist-rc/expanded
 node tools/acceptance/compare.mjs ../webplayer/dist dist-rc/expanded/META-INF/resources/apple-player
 node tools/acceptance/isolated/upgrade.mjs --store
 ```
 
+`magnetGuide.mjs` 检查手动安装提示、发布页链接与插件状态切换。`settingsNavigation.mjs` 检查设置标题的滚动交接、分类说明、键盘和触控操作。默认使用 Chromium 和 WebKit，本机有 Microsoft Edge 时可在这两条命令后追加 `chromium webkit edge`。
+
 `collection-magnet.mjs` 在 Chromium、WebKit 的桌面和手机视口分别开关动态玻璃，用本地演示数据检查单装、安装与卸载解析器、种子上传、导出失败后改用文件、取消轮询、复核期间更换登录及重复任务保护。脚本只监听临时环回端口。真实验收请在隔离实例中使用自制种子，核对预览前后任务数、选集和重命名结果。
 
 单独运行 `node shared/collectionSources.test.ts` 可检查完整清单与筛选后预览的差异。合成种子含 `SPs/01.mkv` 和 `Main/01.mkv`，预览中只保留后者。两者同为 100 字节时，磁力与普通文件入口都应阻止提交。将前者改成 101 字节应能完成核对。两者大小相同时，只选其他不冲突剧集也应能正常复核。请勿在真实下载器提交冲突样本。
 
-要验证浏览器缓存升级和回退，可将 [v1.0.0 的 JAR](https://github.com/k2rr/ani-rss-webui-tahoe/releases/download/v1.0.0/ani-rss-plugin-webui-tahoe.jar) 绝对路径设为 `TAHOE_100_JAR`，然后运行 `node tools/acceptance/isolated/upgrade.mjs --store - "$TAHOE_100_JAR"`。脚本检查回退包摘要、发行身份和版本递增。每组在同一浏览器和子路径依次加载候选、回退包、候选，三次分别比对安装包中的版本标记和入口脚本摘要。
+要验证浏览器缓存升级和回退，可将 [v1.2.0 的 JAR](https://github.com/k2rr/ani-rss-webui-tahoe/releases/download/v1.2.0/ani-rss-plugin-webui-tahoe.jar) 绝对路径设为 `TAHOE_120_JAR`，然后运行 `node tools/acceptance/isolated/upgrade.mjs --store - "$TAHOE_120_JAR"`。脚本检查回退包摘要、发行身份和版本递增。每组在同一浏览器和子路径依次加载候选、回退包、候选，三次分别比对安装包中的版本标记和入口脚本摘要。
 
 如需连同服务端验证，请准备 Python 3.10+、JDK 25 和原版 [ANI-RSS 4.1.7](https://github.com/wushuo894/ani-rss/releases/tag/v4.1.7) 的服务端 JAR。以实际文件路径替换下方 `ANI_JAR`。脚本核对后端摘要，在临时目录和环回地址上启动独立实例，退出时清理测试服务。请勿传入自己的配置目录。
 
@@ -87,7 +91,7 @@ python3 tools/acceptance/isolated/exercise.py --store --jar "$ANI_JAR" --webplay
 python3 tools/acceptance/isolated/exercise.py --store --jar "$ANI_JAR" --webplayer ../webplayer --check-pcm
 ```
 
-复现本版索引更新校验时，使用[官方插件源 151e39b](https://github.com/wushuo894/ani-rss-plugins-sources/tree/151e39be4463969f350dab0466a763fba372d4da) 的干净检出目录作为 `INDEX`。代码会核对校验脚本的版本并在临时副本中运行，不改写输入索引。后续更新需对照当时的最新索引，已收录的同一版本会被判为重复提交。
+复现本版索引更新校验时，使用[官方插件源 0c97cea](https://github.com/wushuo894/ani-rss-plugins-sources/tree/0c97cea3e4fc00883b826836470fef0922cd0a74) 的干净检出目录作为 `INDEX`。代码会核对校验脚本的版本并在临时副本中运行，不改写输入索引。后续更新需对照当时的最新索引，已收录的同一版本会被判为重复提交。
 
 ```sh
 node tools/check-store-index.mjs "$INDEX"

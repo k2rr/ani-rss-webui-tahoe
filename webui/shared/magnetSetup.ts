@@ -3,13 +3,9 @@ import type {PluginInfo, PluginSource} from './types'
 
 export const resolverId = 'ani-rss-plugin-collection-magnet'
 export const resolverFilename = resolverId + '.jar'
-
-// 只有人工验证过的正式标签才能产生下载入口。绝不从服务返回的 homepage / 插件源拼外链。
-export function resolverReleasePage(tag: string | undefined) {
-    return tag && /^v[1-9]\d{0,8}\.(?:0|[1-9]\d{0,8})\.(?:0|[1-9]\d{0,8})$/.test(tag)
-        ? 'https://github.com/k2rr/' + resolverId + '/releases/tag/' + tag
-        : ''
-}
+// 两个固定地址都由 Tahoe 维护，不采用服务或插件源返回的链接。
+export const resolverRepository = 'https://github.com/k2rr/' + resolverId
+export const resolverReleasePage = resolverRepository + '/releases'
 
 export type ResolverState = 'ready' | 'missing' | 'installed' | 'incompatible' | 'unknown' | 'unloaded'
 type Discovery = {
