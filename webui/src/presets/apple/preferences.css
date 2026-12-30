@@ -145,10 +145,19 @@ html[data-ani-preset="apple"] .v-menu .v-list.apl-pref-jump-menu .v-list-item {
     border-radius: 12px;
 }
 .apl-pref-intro :is(h1, h2) {
+    width: fit-content;
     font-size: 1.375rem;
     font-weight: 650;
     line-height: 1.25;
     letter-spacing: -.012em;
+}
+/* 焦点仍交给内容区域，下一次 Tab 可以进入首个控件。WebKit 在触摸进入时也可能匹配
+   :focus-visible，不能沿整张表单画框。键盘进入时只标记当前分类标题。 */
+.apl-prefs .apl-pref-pane:focus:has(> .apl-pref-intro) { outline: none; }
+.apl-prefs.is-key-navigation .apl-pref-pane:focus > .apl-pref-intro :is(h1, h2) {
+    outline: var(--apl-focus-ring);
+    outline-offset: 3px;
+    border-radius: 5px;
 }
 .apl-pref-intro p {
     font-size: var(--apl-label);
@@ -442,7 +451,7 @@ html[data-ani-preset="apple"] .apl-pref-field.is-inline .v-field:is(:hover, .v-f
         margin-block-end: 23px;
     }
     .apl-pref-intro .apl-pref-icon { width: 56px; height: 56px; border-radius: 15px; }
-    .apl-pref-intro h1 { font-size: 1.5rem; }
+    .apl-pref-intro h1 { margin-inline: auto; font-size: 1.5rem; }
     .apl-pref-intro p { max-width: 28rem; margin-block-start: 6px; text-wrap: balance; }
     /* 按栏内可用宽度和用户的字号让位，保留每个操作的 44px 点击区域。 */
     @container (width < calc(100px + 10rem)) {

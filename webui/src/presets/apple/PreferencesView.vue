@@ -40,6 +40,7 @@ const route = useRoute()
 const router = useRouter()
 const {width} = useDisplay()
 const pane = ref<HTMLElement>()
+const keyboardNavigation = ref(false)
 
 // 窄窗口下只显示列表或详情。用路由区分两层，书签可直达，系统返回手势也能退回列表。
 const compact = computed(() => width.value <= 960)
@@ -213,7 +214,8 @@ defineExpose({showTarget})
 </script>
 
 <template>
-  <div class="apl-page apl-prefs" :class="{'is-detail': detail, 'is-index': indexOnly, 'has-inline-title': inlineTitle}"
+  <div class="apl-page apl-prefs" :class="{'is-detail': detail, 'is-index': indexOnly, 'has-inline-title': inlineTitle, 'is-key-navigation': keyboardNavigation}"
+       @keydown.capture="keyboardNavigation = true" @pointerdown.capture="keyboardNavigation = false"
        :style="headHeight ? {'--pref-top': (headHeight + 12) + 'px', '--pref-bar': headHeight + 'px'} : undefined">
     <header ref="header" class="apl-pref-head">
       <div v-if="detail || canJump" class="apl-pref-navigation pref-controls">

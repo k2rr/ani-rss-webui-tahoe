@@ -92,7 +92,12 @@ await matrix([
   let detailEdge
   for (const [id, text] of Object.entries(categories)) {
     const link = page.locator('.apl-pref-links a[href$="/settings/' + id + '"]')
-    await link.click()
+    const keys = id === 'basic'
+    if (keys) {
+      await link.focus()
+      await page.keyboard.press('Enter')
+    } else if (width === 390 && id === 'download') await link.tap()
+    else await link.click()
     const heading = page.locator('.apl-pref-intro ' + (compact ? 'h1' : 'h2'))
     await heading.filter({hasText: text}).waitFor()
     await page.waitForFunction(() => scrollY === 0)
@@ -102,6 +107,21 @@ await matrix([
     assert.ok(description.length > 15 && !seen.has(description))
     seen.add(description)
     assert.equal(await page.locator('.apl-pref-intro .apl-pref-icon svg').count(), 1)
+    if (keys || id === 'download') {
+      await page.waitForFunction(() => document.activeElement?.matches('.apl-pref-pane'))
+      const ring = await heading.evaluate(title => ({
+        pane: getComputedStyle(document.activeElement).outlineStyle,
+        title: getComputedStyle(title).outlineStyle,
+      }))
+      assert.equal(ring.pane, 'none', '分类切换后不应沿整页绘制焦点')
+      assert.equal(ring.title, keys ? 'solid' : 'none', '键盘进入应在标题处呈现焦点')
+      if (keys) {
+        await page.keyboard.press('Tab')
+        assert.ok(await page.evaluate(() => document.activeElement?.closest('.apl-pref-pane') &&
+          !document.activeElement.matches('.apl-pref-pane')), 'Tab 应继续进入分类控件')
+        await scroll(0)
+      }
+    }
     await label(compact ? text : '设置', false)
     if (id === 'download') {
       detailEdge = await handoff(compact, compact ? text : '设置')
@@ -130,7 +150,7 @@ await matrix([
       assert.ok(inView, '返回分类应可见 ' + id)
     }
   }
-  checks.push('九类说明、焦点与返回')
+  checks.push('九类说明、鼠标与触控无整页描边、键盘标题焦点和返回')
   await search.fill('动态玻璃')
   await search.press('ArrowDown')
   await page.keyboard.press('Enter')
