@@ -96,7 +96,9 @@ export const trackersUpdate = (config: Config) => http.post<void>('api/trackersU
 /** 已注册的下载器列表（4.0 起含外部下载器插件）。老后端 404，用 postQuiet 避免全局报错 */
 export const downloadTools = () => http.postQuiet<string[]>('api/downloadTools')
 // 插件市场的所有候选与本次进程实际加载的插件分开读取。
-export const downloadPlugins = () => http.postQuiet<PluginInfo[]>('api/downloadPlugins')
+export const downloadPlugins = (signal?: AbortSignal) => signal
+    ? http.postPrivate<PluginInfo[]>('api/downloadPlugins', {}, signal)
+    : http.postQuiet<PluginInfo[]>('api/downloadPlugins')
 export const notificationPlugins = () => http.postQuiet<PluginInfo[]>('api/notificationPlugins')
 export const downloadLoginTest = (config: Config) => http.post<void>('api/downloadLoginTest', downloaderRequest(config))
 export const testIpWhitelist = () => http.post<void>('api/testIpWhitelist')

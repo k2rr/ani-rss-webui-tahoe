@@ -32,7 +32,10 @@ if (store) {
   assert.ok(next.owner && next.repo && next.owner !== 'fixture-only')
   assert.match(next.version, /^[1-9]\d*\.\d+\.\d+$/)
 } else assert.equal(next.version, '0.9.0')
-const marker = [next.id,next.version,store ? 'store' : 'acceptance',next.owner,next.repo].join('|')
+const markerOf = (build) => [
+  build.id, build.version, build.id === 'ani-rss-plugin-webui-tahoe' ? 'store' : 'acceptance', build.owner, build.repo,
+].join('|')
+const marker = markerOf(next)
 // 第一个位置传 "-" 时只核对回退包和当前包，不依赖更早的 local.3。
 const legacy = args[0] && args[0] !== '-' ? jar(resolve(args[0])) : null
 if (legacy) assert.equal(legacy.digest, 'c60c5754f320bdccd264d4b9422dabf46c28a71c5d9d78e5a9fbc16f2af2622a')
@@ -44,11 +47,22 @@ if (previousBuild) {
     '18ab8950e2d38b3fcc4476d736c631198d377894bffdc4de5bfdf83bbf609f85',
   ])
   assert.notEqual(previousBuild.digest, next.digest)
-  if (store && previousBuild.digest === '93513c535bab9729383ee3a06103f06352f8c0479a61398662ecad44418e6213') {
-    assert.equal(previousBuild.id, expectedId)
-    assert.equal(previousBuild.version, '1.0.0')
+  if (store && previousBuild.id === next.id) {
+    // 公开版与动态玻璃预览使用同一版本号。旧磁力包只用于离线切换，不能只检查元数据。
+    const known = new Map([
+      ['93513c535bab9729383ee3a06103f06352f8c0479a61398662ecad44418e6213', '1.0.0'],
+      ['a221afb7ee6fce877462d8cba529d3f20f6063f0f805f0f5b388f147d3687844', '1.0.0'],
+      ['5d03c0f2df2fca9655400d9ec7c0232ce09f63df08cff68b3282d76e3c4c2109', '1.1.0'],
+      ['aa4f6bdf1e639c9e4acbd2d112f63b223ce1b45f711d86a894714dd2518aa7c9', '1.1.1'],
+    ])
+    assert.ok(known.has(previousBuild.digest), '只接受已核对的 Tahoe 回退包')
+    assert.equal(previousBuild.version, known.get(previousBuild.digest))
+    assert.equal(previousBuild.owner, next.owner)
+    assert.equal(previousBuild.repo, next.repo)
+    if (next.version === '1.0.0') assert.equal(previousBuild.version, next.version)
+    else assert.ok(next.version.localeCompare(previousBuild.version, 'en', { numeric: true }) > 0, '跨版本升级必须递增')
   } else {
-    assert(accepted.has(previousBuild.digest), '只接受已核对的 0.9.0 或 Tahoe WebUI v1.0.0 回退包')
+    assert(accepted.has(previousBuild.digest), '只接受已核对的 0.9.0 回退包')
     assert.equal(previousBuild.id, 'ani-rss-webui-appui')
     assert.equal(previousBuild.version, '0.9.0')
   }
@@ -249,11 +263,11 @@ try {
       assert.equal(served, createHash('sha256').update(build.resource(script.slice(2))).digest('hex'))
       const current = await read()
       assert(current.controlled && current.neighbor)
-      const channel = build.id === 'ani-rss-plugin-webui-tahoe' ? 'store' : 'acceptance'
-      assert.equal(current.meta, [build.id, build.version, channel, build.owner, build.repo].join('|'))
-      history.push({ jar: build.digest, script, served })
+      assert.equal(current.meta, markerOf(build))
+      history.push({ jar: build.digest, script, served, meta: current.meta })
     }
     assert.notEqual(history[0].script, history[1].script)
+    assert.notEqual(history[0].served, history[1].served)
     assert.deepEqual(history[0], history[2])
     report.events.push({ name: store ? 'store-transition' : 'same-version', version: next.version, history })
     console.log('✓ 前后两次构建互换，主脚本与安装包逐次一致')

@@ -2,6 +2,9 @@
 import {computed, nextTick, ref, useId, watch} from 'vue'
 import type {Ani, BgmInfo} from '@shared/types'
 import {formatSize} from '@shared/format'
+import type {ResolvedMagnet} from '@shared/collectionMagnet'
+import MagnetInput from './MagnetInput.vue'
+import Segments from './Segments.vue'
 import CoverImage from './CoverImage.vue'
 import DisclosureGroup from './DisclosureGroup.vue'
 import FormSwitch from './FormSwitch.vue'
@@ -13,11 +16,17 @@ const props = defineProps<{
   subject?: BgmInfo
   ready: boolean
   file?: File
+  source: 'file' | 'magnet'
+  magnet?: ResolvedMagnet
+  active: boolean
+  locked: boolean
   busy: string
   results: BgmInfo[]
   note: string
 }>()
 const emit = defineEmits<{
+  source: [value: 'file' | 'magnet']
+  magnet: [value?: ResolvedMagnet]
   file: [value: File | null]
   search: []
   pick: [value: BgmInfo]
@@ -57,6 +66,12 @@ function clearFile() {
   emit('file', null)
   fileButton.value?.focus({preventScroll: true})
 }
+async function chooseFile() {
+  emit('source', 'file')
+  await nextTick()
+  fileButton.value?.focus({preventScroll: true})
+  filePicker.value?.click()
+}
 function cancelChange() {
   searching.value = false
   void nextTick(() => subjectButton.value?.focus({preventScroll: true}))
@@ -71,6 +86,7 @@ function escapeSearch(event: KeyboardEvent) {
 }
 
 const title = computed(() => props.subject?.nameCn || props.subject?.name || form.value.title || '')
+const hasTorrent = computed(() => props.source === 'file' ? !!props.file : !!props.magnet)
 const titleSources = () => [
   {title: '使用 Bangumi 标题', icon: 'bookmark', run: () => emit('bgm')},
   {title: '使用 TMDB 标题', icon: 'film', disabled: !form.value.themoviedbName || form.value.title === form.value.themoviedbName,
@@ -95,7 +111,13 @@ watch(() => props.subject, () => {
 <template>
   <h3>来源</h3>
   <div class="content-box">
-    <div class="line">
+    <Segments class="method" role="group" aria-label="合集来源">
+      <button type="button" :aria-pressed="source === 'file'" @click="emit('source', 'file')">种子文件</button>
+      <button type="button" :aria-pressed="source === 'magnet'" @click="emit('source', 'magnet')">磁力链接</button>
+    </Segments>
+    <MagnetInput v-if="source === 'magnet'" :active="active" :locked="locked" :result="magnet"
+                 @change="emit('magnet', $event)" @choose-file="chooseFile"/>
+    <div v-else class="line">
       <input ref="filePicker" hidden type="file" accept=".torrent" @change="fileChanged"/>
       <button ref="fileButton" class="choose" type="button" @click="filePicker?.click()">
         <SymbolIcon name="download" :size="20"/>
@@ -142,7 +164,9 @@ watch(() => props.subject, () => {
       </div>
     </div>
   </div>
-  <p v-if="!ready || !file" class="tip">{{ file ? '选择 Bangumi 条目后即可预览。' : ready ? '选择种子文件后即可预览。' : '选择种子和 Bangumi 条目后即可预览。' }}合集下载仅支持 qBittorrent。</p>
+  <p v-if="!ready || !hasTorrent" class="tip">{{ hasTorrent ? '选择 Bangumi 条目后即可预览。' :
+    source === 'magnet' ? (ready ? '取得种子信息后即可预览。' : '可以先选择 Bangumi 条目。') :
+    ready ? '选择种子文件后即可预览。' : '选择种子和 Bangumi 条目后即可预览。' }}合集下载仅支持 qBittorrent。</p>
 
   <template v-if="ready && !searching">
     <h3>番剧信息</h3>
@@ -245,7 +269,10 @@ watch(() => props.subject, () => {
   align-items: center;
   gap: 10px;
 }
-.line + .line, .line + .search, .hits button + button { border-top: 1px solid var(--apl-separator); }
+.method { display: flex; width: 100%; margin-top: 14px; }
+.method > button { flex: 1 1 50%; min-height: 36px; font-size: var(--apl-label); }
+.content-box:has(.method) { display: flow-root; }
+.line + .line, .line + .search, .magnet-input + .line, .magnet-input + .search, .hits button + button { border-top: 1px solid var(--apl-separator); }
 .line { min-height: 56px; }
 .choose { min-width: 0; flex: 1; font-size: var(--apl-body); text-align: start; min-height: 52px; padding-block: 10px; }
 .choose > svg, .link, .prompt { color: var(--apl-accent); }

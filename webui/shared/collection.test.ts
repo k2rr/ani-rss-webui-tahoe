@@ -8,7 +8,7 @@ const ani: Ani = {
     id: 'subject', title: '测试', season: 1, offset: 0, bgmUrl: 'https://bgm.tv/subject/123?share=1',
     customDownloadPath: true, customDownloadPathTemplate: '/media/${title}', match: [], exclude: [],
 }
-const draft = {ani, torrent: 'fixture'}
+const draft = {ani, torrent: btoa('d4:infod6:lengthi100e4:name6:01.mkvee')}
 const rows: Item[] = [
     {title: '第一季/[甲] 测试 - 01.mkv', length: 100, reName: '测试 S01E01.mkv', episode: 1},
     {title: '字幕/测试 - 01.chs.ass', length: 10, reName: '测试 S01E01.chs.ass', episode: 1},

@@ -1,6 +1,6 @@
 # 从源码构建 Tahoe WebUI
 
-本页对应 `v1.0.0`。推荐下载同一版本的[配套源码包](https://github.com/k2rr/ani-rss-webui-tahoe/releases/download/v1.0.0/tahoe-webui-1.0.0-sources.zip)，解压后进入包含本文件的目录。它比 GitHub 自动生成的源码包多一个 `archives/` 目录，里面是播放器、音频、字幕和工具链的上游归档。单独检出仓库时也可以从 [sources.json](sources.json) 逐项下载到 `archives/`，并核对 SHA-256。
+本页对应基于 `v1.0.0` 的 `feat/glass-collection-magnet` 分支。构建的 Tahoe 1.2.0 同时包含[动态玻璃](docs/liquid-glass.md)和合集磁力入口，构建和单独运行 WebUI 均无需解析插件。请使用本分支的 WebUI 源码，构建依赖可从 [v1.0.0 配套源码包](https://github.com/k2rr/ani-rss-webui-tahoe/releases/download/v1.0.0/tahoe-webui-1.0.0-sources.zip) 单独取出 `archives/` 目录。也可以从 [sources.json](sources.json) 逐项下载到 `archives/`，并核对 SHA-256。
 
 ## 准备
 
@@ -45,7 +45,7 @@ bash tools/audio/build.sh ../archives
 node --run test
 export ANI_RSS_PLAYER="$PWD/../webplayer/dist"
 export ANI_RSS_REPOSITORY=k2rr/ani-rss-webui-tahoe
-export ANI_RSS_RELEASE_VERSION=1.0.0
+export ANI_RSS_RELEASE_VERSION=1.2.0
 node --run bundle:store
 (cd dist-rc/store && shasum -a 256 -c checksums-jar.txt)
 ```
@@ -65,10 +65,18 @@ node --run bundle:store
 
 ```sh
 (cd tools/acceptance && pnpm install --frozen-lockfile && pnpm exec playwright install chromium webkit)
+node --run demo:apple
+node tools/acceptance/collection-magnet.mjs
 unzip -q dist-rc/store/ani-rss-plugin-webui-tahoe.jar -d dist-rc/expanded
 node tools/acceptance/compare.mjs ../webplayer/dist dist-rc/expanded/META-INF/resources/apple-player
 node tools/acceptance/isolated/upgrade.mjs --store
 ```
+
+`collection-magnet.mjs` 在 Chromium、WebKit 的桌面和手机视口分别开关动态玻璃，用本地演示数据检查单装、安装与卸载解析器、种子上传、导出失败后改用文件、取消轮询、复核期间更换登录及重复任务保护。脚本只监听临时环回端口。解析插件的 Maven 构建和服务端测试见独立仓库 `ani-rss-plugin-collection-magnet`。真实验收请先在隔离实例单装 WebUI，用自制种子核对预览前后任务数、筛选与文件名。再装独立解析插件 1.0.1 验证磁力路径，卸载该插件后复查单装状态。每次变更插件后重启宿主并刷新页面。
+
+单独运行 `node shared/collectionSources.test.ts` 可检查完整清单与筛选后预览的差异。合成种子含 `SPs/01.mkv` 和 `Main/01.mkv`，预览中只保留后者。两者同为 100 字节时，磁力与普通文件入口都应阻止提交。将前者改成 101 字节应能完成核对。两者大小相同时，只选其他不冲突剧集也应能正常复核。请勿在真实下载器提交冲突样本。
+
+要验证浏览器缓存升级和回退，可将原版 1.0.0 的 JAR 绝对路径设为 `TAHOE_100_JAR`，然后运行 `node tools/acceptance/isolated/upgrade.mjs --store - "$TAHOE_100_JAR"`。也可传入已核对的动态玻璃预览版 1.0.0 或磁力版 1.1.0、1.1.1。脚本核对回退包摘要和发行身份，保留同版 1.0.0 不同包之间的切换测试。跨版本升级要求版本递增。每组在同一浏览器和子路径依次加载候选、回退包、候选，三次分别比对安装包中的版本标记和入口脚本摘要。
 
 如需连同服务端验证，请准备 Python 3.10+、JDK 25 和原版 [ANI-RSS 4.1.7](https://github.com/wushuo894/ani-rss/releases/tag/v4.1.7) 的服务端 JAR。以实际文件路径替换下方 `ANI_JAR`。脚本核对后端摘要，在临时目录和环回地址上启动独立实例，退出时清理测试服务。请勿传入自己的配置目录。
 

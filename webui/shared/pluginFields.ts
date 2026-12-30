@@ -2,6 +2,8 @@ import type {Config, NotificationConfig, PluginInfo} from './types'
 import type {FieldDef} from '../src/components/settings/schema'
 
 export const downloadBuiltins = ['qBittorrent', 'Transmission', 'Aria2']
+// ANI-RSS 在运行时用实现类名标识下载器插件。
+export const collectionMagnetPlugin = 'CollectionMagnet'
 const supported = new Set(['number', 'password', 'switch', 'select', 'textarea', 'text'])
 const reserved = new Set(['constructor', 'prototype', '__proto__'])
 export type Parameter = Omit<FieldDef, 'key' | 'when' | 'disabledWhen' | 'warn'> & {

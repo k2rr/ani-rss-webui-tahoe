@@ -22,7 +22,8 @@ const types = {
   '.webp': 'image/webp',
 }
 export const base = 'http://127.0.0.1:18794'
-export async function serve() {
+export async function serve({ ephemeral = false } = {}) {
+  let origin = base
   if (!readFileSync(resolve(site, 'index.html'), 'utf8').includes('|acceptance|||demo"'))
     throw Error('只允许启动 Tahoe WebUI 本地演示版，请先运行 node --run demo:apple')
   const server = createServer(async (req, res) => {
@@ -33,13 +34,13 @@ export async function serve() {
     try {
       if (
         !['GET', 'HEAD'].includes(req.method) ||
-        req.headers.host !== new URL(base).host ||
-        (req.headers.origin && req.headers.origin !== base)
+        req.headers.host !== new URL(origin).host ||
+        (req.headers.origin && req.headers.origin !== origin)
       )
         return res.writeHead(403).end()
-      const url = new URL(req.url, base)
+      const url = new URL(req.url, origin)
       const name = decodeURIComponent(url.pathname)
-      if (url.origin !== base || name.includes('..') || name.includes('\\') || name.includes('\0'))
+      if (url.origin !== origin || name.includes('..') || name.includes('\\') || name.includes('\0'))
         return res.writeHead(400).end()
       if (name === '/review') return res.writeHead(302, { location: '/review/' }).end()
       const proof = name.startsWith('/review/')
@@ -75,7 +76,10 @@ export async function serve() {
   })
   return new Promise((ok, fail) => {
     server.on('error', fail)
-    server.listen(18794, '127.0.0.1', () => ok(server))
+    server.listen(ephemeral ? 0 : 18794, '127.0.0.1', () => {
+      origin = 'http://127.0.0.1:' + server.address().port
+      ok(server)
+    })
   })
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
